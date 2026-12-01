@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  LuCalendarDays,
   LuClock,
   LuUsers,
   LuPackage,
@@ -21,7 +20,6 @@ import SeletorEscopo from "./SeletorEscopo";
 import "./Layout.css";
 
 const menuPrincipal = [
-  { nome: "Agendamentos", icone: <LuCalendarDays />, caminho: "/agendamentos" },
   { nome: "Fila do dia", icone: <LuClipboardList />, caminho: "/fila-dia" },
   { nome: "Fila de Espera", icone: <LuClock />, caminho: "/fila-de-espera" },
   { nome: "Pacientes", icone: <LuUsers />, caminho: "/pacientes" },
@@ -46,7 +44,7 @@ function Layout() {
   const escopo = useEscopo(); // grupo escolhido pelo Master (null = todos)
 
   // Recalcula o contador do menu ao entrar e sempre que o Master troca de grupo
-    useEffect(() => {
+  useEffect(() => {
     if (usuario && podeVerTela(usuario, "/avisos")) recalcularNaoLidos();
   }, [escopo.idGrupo, usuario]);
 

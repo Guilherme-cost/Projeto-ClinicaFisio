@@ -4,6 +4,10 @@ import FormModal from "../../components/FormModal";
 import { useToast } from "../../components/toastContext";
 import { useAuth } from "../../contexts/AuthContext";
 import { PESO_MASTER, PESO_MINIMO, temPeso } from "../../config/permissoes";
+import { PESO_PROFISSIONAL } from "../../config/env";
+import { ROTAS } from "../../config/apiRoutes";
+import { api, comQuery } from "../../services/api";
+import { idGrupoAtual } from "../../services/escopo";
 import {
   listarUsuarios,
   listarNiveis,
@@ -12,12 +16,22 @@ import {
   resetarSenhaUsuario,
 } from "../../services/usuariosService";
 
+// Profissionais ativos para o campo "Profissional vinculado".
+// Não-Master: a API usa o grupo do token. Master: o grupo escolhido no topo (ou todos).
+async function listarProfissionaisAtivos() {
+  const lista = await api(comQuery(ROTAS.profissionais, { idGrupo: idGrupoAtual() }));
+  return (lista ?? [])
+    .filter((p) => p.ativo ?? p.inativo === 0)
+    .map((p) => ({ id: p.id, nome: p.nome, especialidade: p.especialidade ?? "" }));
+}
+
 function AbaUsuarios() {
   const toast = useToast();
   const { usuario } = useAuth();
 
   const [usuarios, setUsuarios] = useState([]);
   const [niveis, setNiveis] = useState([]);
+  const [profissionais, setProfissionais] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [modal, setModal] = useState(null); // { modo: "form" | "senha", item }
 
@@ -33,6 +47,15 @@ function AbaUsuarios() {
       toast.erro(e.message);
     } finally {
       setCarregando(false);
+    }
+
+    // Separado de propósito: se essa lista falhar, a tela de usuários continua funcionando
+    if (podeGerenciar) {
+      try {
+        setProfissionais(await listarProfissionaisAtivos());
+      } catch {
+        setProfissionais([]);
+      }
     }
   }
 
@@ -50,8 +73,30 @@ function AbaUsuarios() {
   const ehEu = (u) => u.id === usuario.id;
   const acimaDeMim = (u) => u.peso > usuario.peso;
 
+  // Opções do campo "Profissional vinculado". Se o usuário já está ligado a alguém
+  // que não vem mais na lista (inativo), mantém a opção para o vínculo não se perder ao salvar.
+  const opcoesProfissional = (() => {
+    const opcoes = profissionais.map((p) => ({
+      valor: p.id,
+      rotulo: p.especialidade ? `${p.nome} · ${p.especialidade}` : p.nome,
+    }));
+    const atual = modal?.item?.idProfissional;
+    if (atual != null && !opcoes.some((o) => o.valor === atual)) {
+      opcoes.unshift({ valor: atual, rotulo: `Profissional (id ${atual}) · inativo` });
+    }
+    return opcoes;
+  })();
+
   async function salvar(dados) {
-    await salvarUsuario(dados);
+    const nivel = niveis.find((n) => n.id === Number(dados.idStatusUsuario));
+    const vinculo = dados.idProfissional === "" || dados.idProfissional == null ? null : Number(dados.idProfissional);
+
+    // Nível Profissional (peso 0): o vínculo é obrigatório. O FormModal mostra a mensagem em toast.
+    if (nivel && nivel.peso === PESO_PROFISSIONAL && vinculo === null) {
+      throw new Error("Escolha o profissional vinculado a este usuário.");
+    }
+
+    await salvarUsuario({ ...dados, idProfissional: vinculo });
     await carregar();
     setModal(null);
     toast.sucesso(dados.id ? "Usuário atualizado." : "Usuário criado. Ele define a senha no primeiro acesso.");
@@ -84,6 +129,13 @@ function AbaUsuarios() {
       opcoes: opcoesNivel,
       obrigatorio: true,
       dica: "Você só pode escolher níveis até o seu.",
+    },
+    {
+      chave: "idProfissional",
+      rotulo: "Profissional vinculado",
+      tipo: "select",
+      opcoes: opcoesProfissional,
+      dica: "Obrigatório para o nível Profissional. Nos outros níveis é opcional.",
     },
     ...(novo
       ? [

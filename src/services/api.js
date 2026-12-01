@@ -47,3 +47,16 @@ throw new ApiError(extrairMensagem(dados, resposta.status), resposta.status, dad
 
   return dados;
 }
+// Monta "caminho?a=1&b=2" ignorando valores vazios (undefined, null, "").
+// Uso: api(comQuery(ROTAS.filaDia, { data, idGrupo }))
+// Se idGrupo vier null/undefined (não é Master), ele simplesmente não vai na URL.
+export function comQuery(caminho, params = {}) {
+  const busca = new URLSearchParams();
+  Object.entries(params).forEach(([chave, valor]) => {
+    if (valor !== undefined && valor !== null && valor !== "") {
+      busca.append(chave, String(valor));
+    }
+  });
+  const texto = busca.toString();
+  return texto ? `${caminho}?${texto}` : caminho;
+}

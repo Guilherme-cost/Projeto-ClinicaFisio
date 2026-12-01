@@ -54,11 +54,23 @@ export const ROTAS = {
 
   // ---------- Fila do dia e horários de trabalho ----------
   filaDia: "/api/fila-dia",
+  filaDiaItem: (id) => `/api/fila-dia/${id}`, // PUT e DELETE (id = expediente.id)
+  filaDiaCopiar: "/api/fila-dia/copiar",
   disponibilidade: "/api/agendamentos/disponibilidade",
   horariosTrabalho: (idProfissional) => `/api/profissionais/${idProfissional}/horarios-trabalho`,
   statusAgendamento: (id) => `/api/agendamentos/${id}/status`,
   encaixe: "/api/agendamentos/encaixe",
   alocarAgendamento: (id) => `/api/agendamentos/${id}/alocar`,
   chegadaAgendamento: (id) => `/api/agendamentos/${id}/chegada`,
-};
 
+  // ---------- Estoque ----------
+  estoqueResumo: "/api/estoque/resumo",
+  estoqueCategorias: "/api/estoque/categorias",
+  estoqueItens: "/api/estoque/itens",
+  estoqueItem: (id) => `/api/estoque/itens/${id}`,
+  reativarItemEstoque: (id) => `/api/estoque/itens/${id}/reativar`,
+  estoqueEntrada: (id) => `/api/estoque/itens/${id}/entrada`,
+  estoqueSaida: (id) => `/api/estoque/itens/${id}/saida`,
+  estoqueMovimentacoes: "/api/estoque/movimentacoes",
+  estoqueInventario: "/api/estoque/inventario",
+};

@@ -1,68 +1,77 @@
-/**
- * MOCK do estoque.
- * Quando as rotas da API existirem, troque apenas o corpo destas funções
- * (mantendo nomes e retornos) e as telas continuam iguais.
- */
+import { api, comQuery } from "./api";
+import { ROTAS } from "../config/apiRoutes";
+import { idGrupoAtual } from "./escopo";
 
-export const CATEGORIAS = ["Acessórios", "Eletroterapia", "Bandagens", "Higiene", "Órteses"];
+// Toda chamada do Estoque precisa de grupo.
+// Master: usa o grupo escolhido no topo (sem grupo, lança erro).
+// Demais perfis: idGrupoAtual() devolve null e o parâmetro nem vai na URL.
+const grupo = () => idGrupoAtual({ obrigatorio: true });
 
-export const SITUACAO = {
-  ok: "Em estoque",
-  baixo: "Estoque baixo",
-  critico: "Crítico",
-};
-
-// Regra usada no mock. Se a API já devolver "situacao", basta remover esta função.
-export function situacaoDe(item) {
-  if (item.quantidade < item.minimo * 0.4) return "critico";
-  if (item.quantidade < item.minimo) return "baixo";
-  return "ok";
+// GET /api/estoque/resumo -> os 4 cards do topo
+export async function obterResumo() {
+  const r = await api(comQuery(ROTAS.estoqueResumo, { idGrupo: grupo() }));
+  return { itensCadastrados: 0, estoqueBaixo: 0, criticos: 0, movimentacoesNoMes: 0, ...(r ?? {}) };
 }
 
-let proximoId = 9;
-let movimentacoesMes = 214;
-
-let itens = [
-  { id: 1, nome: "Faixa elástica resistência média", codigo: "FE-0142", categoria: "Acessórios", quantidade: 48, minimo: 20 },
-  { id: 2, nome: "Eletrodo autoadesivo 5×5 cm", codigo: "EL-0310", categoria: "Eletroterapia", quantidade: 12, minimo: 30 },
-  { id: 3, nome: "Gel condutor 250 g", codigo: "GE-0087", categoria: "Eletroterapia", quantidade: 3, minimo: 15 },
-  { id: 4, nome: "Bola suíça 65 cm", codigo: "BS-0021", categoria: "Acessórios", quantidade: 9, minimo: 5 },
-  { id: 5, nome: "Fita Kinesio 5 cm x 5 m", codigo: "KN-0205", categoria: "Bandagens", quantidade: 26, minimo: 25 },
-  { id: 6, nome: "Lençol descartável rolo", codigo: "LD-0012", categoria: "Higiene", quantidade: 3, minimo: 10 },
-  { id: 7, nome: "Cinta de Velcro lombar", codigo: "CV-0033", categoria: "Órteses", quantidade: 14, minimo: 10 },
-  { id: 8, nome: "Álcool 70% 1 L", codigo: "AL-0054", categoria: "Higiene", quantidade: 6, minimo: 8 },
-];
-
-const comSituacao = (item) => ({ ...item, situacao: situacaoDe(item) });
-const responder = (valor) => new Promise((ok) => setTimeout(() => ok(valor), 150));
-
-/** GET /estoque */
-export async function listarEstoque() {
-  return responder({
-    itens: itens.map(comSituacao),
-    movimentacoesMes,
-  });
+// GET /api/estoque/categorias -> ["Acessórios", "Eletroterapia", ...]
+export async function listarCategorias() {
+  const r = await api(comQuery(ROTAS.estoqueCategorias, { idGrupo: grupo() }));
+  return r ?? [];
 }
 
-/** POST /estoque/movimentos  — tipo: "entrada" | "saida" */
-export async function registrarMovimento({ itemId, tipo, quantidade, observacao }) {
-  const item = itens.find((i) => i.id === Number(itemId));
-  if (!item) throw new Error("Item não encontrado.");
-  if (!Number.isInteger(quantidade) || quantidade <= 0) throw new Error("Informe uma quantidade maior que zero.");
-  if (tipo === "saida" && quantidade > item.quantidade) {
-    throw new Error(`Saída maior que o saldo disponível (${item.quantidade}).`);
-  }
-
-  item.quantidade += tipo === "entrada" ? quantidade : -quantidade;
-  movimentacoesMes += 1;
-  void observacao; // a API vai gravar junto com o movimento
-
-  return responder(comSituacao(item));
+// GET /api/estoque/itens?busca=&situacao=&categoria=&inativo=
+// situacao: "ok" | "baixo" | "critico". inativo: 0 (padrão) ou 1.
+export async function listarItens({ busca, situacao, categoria, inativo } = {}) {
+  const lista = await api(
+    comQuery(ROTAS.estoqueItens, { busca, situacao, categoria, inativo, idGrupo: grupo() })
+  );
+  return lista ?? [];
 }
 
-/** POST /estoque/itens  (ainda sem tela de cadastro; deixado pronto para a API) */
+export async function obterItem(id) {
+  return api(comQuery(ROTAS.estoqueItem(id), { idGrupo: grupo() }));
+}
+
+// POST -> 201. dados: { nome, codigo, categoria, minimo, quantidadeInicial }. Erro 409 CODIGO_JA_EXISTE.
 export async function criarItem(dados) {
-  const novo = { id: proximoId++, quantidade: 0, minimo: 0, ...dados };
-  itens = [...itens, novo];
-  return responder(comSituacao(novo));
+  return api(comQuery(ROTAS.estoqueItens, { idGrupo: grupo() }), { method: "POST", corpo: dados });
+}
+
+// PUT. dados: { nome, codigo, categoria, minimo }. Não altera a quantidade.
+export async function atualizarItem(id, dados) {
+  return api(comQuery(ROTAS.estoqueItem(id), { idGrupo: grupo() }), { method: "PUT", corpo: dados });
+}
+
+// DELETE -> 204 (inativa, não apaga)
+export async function inativarItem(id) {
+  return api(comQuery(ROTAS.estoqueItem(id), { idGrupo: grupo() }), { method: "DELETE" });
+}
+
+// PATCH -> 204
+export async function reativarItem(id) {
+  return api(comQuery(ROTAS.reativarItemEstoque(id), { idGrupo: grupo() }), { method: "PATCH" });
+}
+
+// dados: { quantidade, motivo? }. Resposta: { movimentacao, item } (item já atualizado)
+export async function registrarEntrada(id, dados) {
+  return api(comQuery(ROTAS.estoqueEntrada(id), { idGrupo: grupo() }), { method: "POST", corpo: dados });
+}
+
+// Mesmo corpo. Erro 409 ESTOQUE_INSUFICIENTE (o "title" já diz o saldo atual).
+export async function registrarSaida(id, dados) {
+  return api(comQuery(ROTAS.estoqueSaida(id), { idGrupo: grupo() }), { method: "POST", corpo: dados });
+}
+
+// GET /api/estoque/movimentacoes?idItem=&tipo=&de=&ate=&limite=  (mais recentes primeiro)
+export async function movimentacoes({ idItem, tipo, de, ate, limite } = {}) {
+  const lista = await api(
+    comQuery(ROTAS.estoqueMovimentacoes, { idItem, tipo, de, ate, limite, idGrupo: grupo() })
+  );
+  return lista ?? [];
+}
+
+// POST. corpo: { itens: [{ idItem, quantidadeContada }], observacao? }
+// Resposta: { ajustados, semDiferenca, ajustes }
+export async function registrarInventario(corpo) {
+  return api(comQuery(ROTAS.estoqueInventario, { idGrupo: grupo() }), { method: "POST", corpo });
 }

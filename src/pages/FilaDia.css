@@ -395,3 +395,205 @@
 @media (prefers-reduced-motion: reduce) {
   .fd-livre { transition: none; }
 }
+
+/* ---------- Passo 2A: integração com a API ---------- */
+
+/* Especialidade embaixo do nome do profissional */
+.fd-coluna header h2 .fd-espec {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+/* Botões "+" desabilitados (Em breve) */
+.fd-em-breve {
+  display: inline-flex;
+}
+.fd-em-breve button:disabled,
+.fd-mais:disabled,
+.fd-novo:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Busca de paciente: destaca quem combina e esmaece o resto */
+.fd-cartao.esmaecido,
+.fd-livre.esmaecido {
+  opacity: 0.35;
+}
+.fd-cartao.destaque {
+  box-shadow: 0 0 0 2px #2f80c4;
+}
+
+/* ---------- Passo 2B: criar, editar e excluir fila ---------- */
+
+/* Botão "Adicionar fila" na barra de cima */
+.fd-criar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #0f3460;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fd-criar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Ações no cabeçalho da coluna (editar horário e excluir fila) */
+.fd-col-acoes {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.fd-icone-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #1c5a9a;
+  cursor: pointer;
+}
+.fd-icone-btn:hover {
+  background: #f1f5f9;
+}
+.fd-icone-btn.perigo {
+  color: #dc2626;
+}
+
+/* Botão de confirmar exclusão */
+.btn-primario.fd-perigo {
+  background: #dc2626;
+}
+
+/* Mensagem de erro dentro dos modais (o "title" da API, com quebras de linha) */
+.fd-erro-modal {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-bottom: 3px solid #dc2626;
+  border-radius: 8px;
+  background: #fff;
+  color: #991b1b;
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+/* Modais */
+.modal.fd-modal-largo {
+  width: min(960px, 96vw);
+  max-width: 96vw;
+}
+.cf-corpo {
+  padding: 16px 20px;
+}
+.cf-copiar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: #64748b;
+  font-size: 13px;
+}
+.cf-copiar .btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Tabela do "Criar fila": uma linha por profissional */
+.cf-cabeca,
+.cf-linha {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) 1fr 1fr 1fr 1fr 1fr 70px;
+  gap: 8px;
+  align-items: center;
+}
+.cf-cabeca {
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cf-linha {
+  padding: 8px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+.cf-linha.desligada {
+  opacity: 0.55;
+}
+.cf-linha input[type="time"],
+.cf-linha input[type="number"] {
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+.cf-nome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cf-nome strong {
+  display: block;
+}
+.cf-nome small {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+}
+.cf-total {
+  text-align: center;
+  font-weight: 600;
+  color: #1c5a9a;
+}
+.cf-link {
+  margin-left: 8px;
+  border: 0;
+  background: none;
+  color: #2f80c4;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* "Editar horário" */
+.cf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.cf-estimativa {
+  margin: 12px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .cf-cabeca {
+    display: none;
+  }
+  .cf-linha {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cf-nome {
+    grid-column: 1 / -1;
+  }
+  .cf-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

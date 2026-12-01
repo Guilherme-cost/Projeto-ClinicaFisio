@@ -30,13 +30,20 @@ export const PESO_MASTER = lerPeso("VITE_PESO_MASTER", PESO_BLOQUEADO);
 // Se o peso de uma tela ou função faltar ou for inválido, fica restrito ao Master.
 const pesoTela = (nome, minimo = 1) => lerPeso(nome, PESO_MASTER, minimo);
 
+// Estoque: ver a tela, movimentar (entrada e saída) e gerenciar (cadastro, edição, inativar, inventário)
+export const PESOS_ESTOQUE = {
+  ver: pesoTela("VITE_PESO_ESTOQUE_VER"),
+  movimentar: pesoTela("VITE_PESO_ESTOQUE_MOVIMENTAR"),
+  gerenciar: pesoTela("VITE_PESO_ESTOQUE_GERENCIAR"),
+};
+
 export const PESOS_TELAS = {
   agendamentos: pesoTela("VITE_PESO_AGENDAMENTOS"),
   filaDia: pesoTela("VITE_PESO_FILA_DIA", 0),
   filaEspera: pesoTela("VITE_PESO_FILA_ESPERA"),
   pacientes: pesoTela("VITE_PESO_PACIENTES"),
-  estoque: pesoTela("VITE_PESO_ESTOQUE"),
-   chat: pesoTela("VITE_PESO_CHAT", 0),
+  estoque: PESOS_ESTOQUE.ver,
+  chat: pesoTela("VITE_PESO_CHAT", 0),
   avisos: pesoTela("VITE_PESO_AVISOS"),
   documentos: pesoTela("VITE_PESO_DOCUMENTOS"),
   dashboard: pesoTela("VITE_PESO_DASHBOARD"),
@@ -49,10 +56,10 @@ export const PESO_PROFISSIONAL = lerPeso("VITE_PESO_PROFISSIONAL", PESO_BLOQUEAD
 // Pesos mínimos das funções da fila e dos horários de trabalho
 export const PESOS_FILA = {
   verTodasFilas: pesoTela("VITE_PESO_VER_TODAS_FILAS"),
+  criarFilaTodos: pesoTela("VITE_PESO_CRIAR_FILA_TODOS"),
   encaixe: pesoTela("VITE_PESO_ENCAIXE"),
   gerenciarHorarios: pesoTela("VITE_PESO_GERENCIAR_HORARIOS"),
   autorizarExcecao: pesoTela("VITE_PESO_AUTORIZAR_EXCECAO"),
-  chat: pesoTela("VITE_PESO_CHAT"),
+  chat: pesoTela("VITE_PESO_CHAT", 0),
   documentos: pesoTela("VITE_PESO_DOCUMENTOS"),
 };
-

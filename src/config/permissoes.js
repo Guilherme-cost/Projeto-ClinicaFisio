@@ -1,4 +1,4 @@
-import { PESO_MASTER, PESO_PROFISSIONAL, PESOS_FILA, PESOS_TELAS } from "./env";
+import { PESO_MASTER, PESO_PROFISSIONAL, PESOS_FILA, PESOS_ESTOQUE, PESOS_TELAS } from "./env";
 
 export { PESO_MASTER };
 
@@ -10,9 +10,13 @@ export const PESO_MINIMO = {
   gerenciarAvisos: 2,
   // Fila do dia e horários de trabalho (vêm do .env)
   verTodasFilas: PESOS_FILA.verTodasFilas,
+  criarFilaTodos: PESOS_FILA.criarFilaTodos,
   encaixe: PESOS_FILA.encaixe,
   gerenciarHorarios: PESOS_FILA.gerenciarHorarios,
   autorizarExcecao: PESOS_FILA.autorizarExcecao,
+  // Estoque (vêm do .env)
+  estoqueMovimentar: PESOS_ESTOQUE.movimentar,
+  estoqueGerenciar: PESOS_ESTOQUE.gerenciar,
 };
 
 export const temPeso = (usuario, pesoMinimo) =>
@@ -24,11 +28,26 @@ export const ehProfissional = (usuario) =>
 
 export const veTodasAsFilas = (usuario) => temPeso(usuario, PESO_MINIMO.verTodasFilas);
 
+// Cria, altera, exclui e copia a fila: quem tem peso para mexer na fila de qualquer
+// profissional, ou o Profissional na própria fila (idProfissional do usuário = o da coluna).
+export const podeCriarFila = (usuario, idProfissional) =>
+  temPeso(usuario, PESO_MINIMO.criarFilaTodos) ||
+  (ehProfissional(usuario) &&
+    idProfissional != null &&
+    usuario.idProfissional != null &&
+    usuario.idProfissional === idProfissional);
+
+// Estoque: entrada e saída
+export const podeMovimentarEstoque = (usuario) => temPeso(usuario, PESO_MINIMO.estoqueMovimentar);
+
+// Estoque: cadastrar, editar, inativar, reativar e inventário
+export const podeGerenciarEstoque = (usuario) => temPeso(usuario, PESO_MINIMO.estoqueGerenciar);
+
 // Telas do sistema. O peso mínimo de cada uma vem do .env (config/env.js).
 // A ordem define qual é a primeira tela aberta depois do login.
 export const TELAS = [
-  { caminho: "/agendamentos", nome: "Agendamentos", peso: PESOS_TELAS.agendamentos },
   { caminho: "/fila-dia", nome: "Fila do dia", peso: PESOS_TELAS.filaDia },
+  { caminho: "/agendamentos", nome: "Agendamentos", peso: PESOS_TELAS.agendamentos },
   { caminho: "/fila-de-espera", nome: "Fila de Espera", peso: PESOS_TELAS.filaEspera },
   { caminho: "/pacientes", nome: "Pacientes", peso: PESOS_TELAS.pacientes },
   { caminho: "/estoque", nome: "Estoque", peso: PESOS_TELAS.estoque },
