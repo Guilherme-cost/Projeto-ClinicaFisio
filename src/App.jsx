@@ -7,6 +7,7 @@ import Avisos from "./pages/Avisos";
 import Estoque from "./pages/Estoque";
 import Chat from "./pages/Chat";
 import Layout from "./components/Layout";
+import { ChatProvider } from "./contexts/ChatContext";
 import Documentos from "./pages/Documentos";
 import Pagina from "./components/Pagina";
 import Pacientes from "./pages/Pacientes";
@@ -28,7 +29,14 @@ function App() {
           <Route path="/agendamentos" element={<Navigate to="/fila-dia" replace />} />
 
           <Route element={<PrivateRoute />}>
-            <Route element={<Layout />}>
+            {/* O ChatProvider fica acima do Layout: a conexão em tempo real e o selo do menu valem para todas as telas */}
+            <Route
+              element={
+                <ChatProvider>
+                  <Layout />
+                </ChatProvider>
+              }
+            >
               <Route path="/fila-dia" element={<FilaDia />} />
               <Route path="/fila-de-espera" element={<FilaEspera />} />
               <Route path="/pacientes" element={<Pacientes />} />

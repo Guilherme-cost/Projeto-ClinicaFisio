@@ -1,106 +1,56 @@
-/**
- * MOCK do chat.
- * Quando as rotas da API existirem, troque apenas o corpo destas funções
- * (mantendo nomes e retornos) e a tela continua igual.
- */
+import { api, comQuery } from "./api";
+import { ROTAS } from "../config/apiRoutes";
+import { idGrupoAtual } from "./escopo";
 
-export const PERFIS = {
-  supervisor: "Supervisor",
-  operador: "Operador",
-  medico: "Médico",
-  desenvolvedor: "Desenvolvedor",
-};
+// Todas as rotas do chat exigem grupo.
+// Master: vem do seletor do topo (se estiver em "Todos os grupos", lança o erro pedindo para escolher).
+// Demais perfis: idGrupoAtual() devolve null e a API usa o grupo do token.
+const url = (caminho, params = {}) =>
+  comQuery(caminho, { ...params, idGrupo: idGrupoAtual({ obrigatorio: true }) });
 
-// Conversa direta com o Master (canal ocasional de suporte)
-export const ID_DESENVOLVEDOR = "dev";
+// ---------- Usuários ----------
 
-const contatos = [
-  { id: 1, nome: "Camila Martins", perfil: "supervisor" },
-  { id: 2, nome: "Dr. Rafael Andrade", perfil: "medico" },
-  { id: 3, nome: "Juliana Souza", perfil: "operador" },
-  { id: 4, nome: "Dra. Paula Lima", perfil: "medico" },
-  { id: 5, nome: "Marcos Teixeira", perfil: "operador" },
-  { id: 6, nome: "Ana Ferreira", perfil: "supervisor" },
-  { id: 7, nome: "Pedro Alves", perfil: "operador" }, // ainda sem conversa
-];
+// busca numérica = id do usuário; texto = parte do nome; vazia = todos do grupo (até 50)
+export const buscarUsuarios = (busca) => api(url(ROTAS.chatUsuarios, { busca }));
 
-const desenvolvedor = { id: ID_DESENVOLVEDOR, nome: "Desenvolvedor", perfil: "desenvolvedor" };
+export const obterUsuario = (id) => api(url(ROTAS.chatUsuario(id)));
 
-const achar = (id) => (id === ID_DESENVOLVEDOR ? desenvolvedor : contatos.find((c) => c.id === id));
+// ---------- Conversas ----------
 
-// Ordem do array = ordem de exibição (mais recente primeiro)
-let conversas = [
-  { id: 1, naoLidas: 2, ultimaMensagem: "Pode liberar o encaixe das 15h?", hora: "14:32", hoje: true },
-  { id: 2, naoLidas: 0, ultimaMensagem: "Paciente chegou, pode chamar.", hora: "14:10", hoje: true },
-  { id: 3, naoLidas: 0, ultimaMensagem: "Agenda de amanhã já está fechada.", hora: "13:48", hoje: true },
-  { id: 4, naoLidas: 1, ultimaMensagem: "Enviou o relatório do paciente.", hora: "12:05", hoje: true },
-  { id: 5, naoLidas: 0, ultimaMensagem: "Ok, obrigado!", hora: "Ontem", hoje: false },
-  { id: 6, naoLidas: 0, ultimaMensagem: "Reunião confirmada para sexta.", hora: "Ontem", hoje: false },
-];
+export const listarConversas = () => api(url(ROTAS.chatConversas));
 
-let proximaMensagem = 100;
+export const obterConversa = (id) => api(url(ROTAS.chatConversa(id)));
 
-const mensagens = {
-  1: [
-    { id: 11, deMim: false, dia: "Hoje", hora: "14:30", texto: "Oi! Tem um paciente pedindo encaixe hoje." },
-    { id: 12, deMim: false, dia: "Hoje", hora: "14:32", texto: "Pode liberar o encaixe das 15h?" },
-  ],
-  2: [
-    { id: 21, deMim: false, dia: "Hoje", hora: "14:02", texto: "Bom dia! O paciente das 14h já chegou? Preciso de 5 minutos antes de começar." },
-    { id: 22, deMim: true, dia: "Hoje", hora: "14:04", texto: "Bom dia, doutor! Ele acabou de fazer a recepção. Aviso assim que a sala estiver livre." },
-    { id: 23, deMim: false, dia: "Hoje", hora: "14:06", texto: "Perfeito. Pode anexar o último exame dele na ficha?", anexo: { nome: "Exame_lombar_2026.pdf", tamanho: "1,2 MB" } },
-    { id: 24, deMim: true, dia: "Hoje", hora: "14:08", texto: "Anexado na ficha. Sala 2 liberada agora." },
-    { id: 25, deMim: false, dia: "Hoje", hora: "14:10", texto: "Paciente chegou, pode chamar." },
-  ],
-  3: [{ id: 31, deMim: false, dia: "Hoje", hora: "13:48", texto: "Agenda de amanhã já está fechada." }],
-  4: [{ id: 41, deMim: false, dia: "Hoje", hora: "12:05", texto: "Enviou o relatório do paciente.", anexo: { nome: "Relatorio_paciente.pdf", tamanho: "840 KB" } }],
-  5: [{ id: 51, deMim: false, dia: "Ontem", hora: "17:20", texto: "Ok, obrigado!" }],
-  6: [{ id: 61, deMim: false, dia: "Ontem", hora: "16:45", texto: "Reunião confirmada para sexta." }],
-};
+// dados: { tipo: "direta" | "grupo", nome, idsUsuarios }. A API responde 201 (nova) ou 200 (direta que já existia).
+export const criarConversa = (dados) => api(url(ROTAS.chatConversas), { method: "POST", corpo: dados });
 
-const responder = (valor) => new Promise((ok) => setTimeout(() => ok(structuredClone(valor)), 150));
-const agora = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-const comContato = (c) => ({ ...c, contato: achar(c.id) });
+export const renomearConversa = (id, nome) =>
+  api(url(ROTAS.chatConversa(id)), { method: "PUT", corpo: { nome } });
 
-/** GET /chat/conversas */
-export async function listarConversas() {
-  return responder(conversas.map(comContato));
-}
+// O próprio usuário sai do grupo (conversa direta não tem saída: 409 CONVERSA_DIRETA)
+export const sairDaConversa = (id) => api(url(ROTAS.chatConversa(id)), { method: "DELETE" });
 
-/** GET /chat/contatos  (todos os usuários com quem dá para conversar) */
-export async function listarContatos() {
-  return responder(contatos);
-}
+export const adicionarParticipantes = (id, idsUsuarios) =>
+  api(url(ROTAS.chatParticipantes(id)), { method: "POST", corpo: { idsUsuarios } });
 
-/** GET /chat/conversas/:id/mensagens  (a API também marca como lidas) */
-export async function listarMensagens(contatoId) {
-  const c = conversas.find((x) => x.id === contatoId);
-  if (c) c.naoLidas = 0;
-  return responder(mensagens[contatoId] ?? []);
-}
+export const removerParticipante = (id, idUsuario) =>
+  api(url(ROTAS.chatParticipante(id, idUsuario)), { method: "DELETE" });
 
-/** POST /chat/conversas  — devolve a conversa existente ou cria uma nova */
-export async function abrirConversa(contatoId) {
-  if (!achar(contatoId)) throw new Error("Contato não encontrado.");
-  let c = conversas.find((x) => x.id === contatoId);
-  if (!c) {
-    c = { id: contatoId, naoLidas: 0, ultimaMensagem: "", hora: "", hoje: true };
-    conversas = [c, ...conversas];
-    mensagens[contatoId] = [];
-  }
-  return responder(comContato(c));
-}
+// Sem ateIdMensagem, marca tudo como lido
+export const marcarLida = (id, ateIdMensagem = null) =>
+  api(url(ROTAS.chatLida(id)), { method: "POST", corpo: { ateIdMensagem } });
 
-/** POST /chat/conversas/:id/mensagens  — anexo: { nome, tamanho } ou undefined */
-export async function enviarMensagem(contatoId, { texto, anexo }) {
-  const c = conversas.find((x) => x.id === contatoId);
-  if (!c) throw new Error("Conversa não encontrada.");
+// ---------- Mensagens ----------
 
-  const mensagem = { id: proximaMensagem++, deMim: true, dia: "Hoje", hora: agora(), texto, ...(anexo && { anexo }) };
-  mensagens[contatoId] = [...(mensagens[contatoId] ?? []), mensagem];
+// Mais recentes primeiro. Para as mais antigas, passe antesDe = id da mais antiga que você já tem.
+export const listarMensagens = (id, { antesDe, limite } = {}) =>
+  api(url(ROTAS.chatMensagens(id), { antesDe, limite }));
 
-  Object.assign(c, { ultimaMensagem: texto || anexo.nome, hora: mensagem.hora, hoje: true });
-  conversas = [c, ...conversas.filter((x) => x !== c)];
+export const enviarMensagem = (id, texto) =>
+  api(url(ROTAS.chatMensagens(id)), { method: "POST", corpo: { texto } });
 
-  return responder({ mensagem, conversa: comContato(c) });
-}
+export const editarMensagem = (idMensagem, texto) =>
+  api(url(ROTAS.chatMensagem(idMensagem)), { method: "PUT", corpo: { texto } });
+
+export const excluirMensagem = (idMensagem) =>
+  api(url(ROTAS.chatMensagem(idMensagem)), { method: "DELETE" });

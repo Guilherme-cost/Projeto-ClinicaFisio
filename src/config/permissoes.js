@@ -1,4 +1,4 @@
-import { PESO_MASTER, PESO_PROFISSIONAL, PESOS_FILA, PESOS_ESTOQUE, PESOS_TELAS } from "./env";
+import { PESO_MASTER, PESO_PROFISSIONAL, PESOS_FILA, PESOS_ESTOQUE, PESOS_TELAS, PESOS_CHAT } from "./env";
 
 export { PESO_MASTER };
 
@@ -17,6 +17,8 @@ export const PESO_MINIMO = {
   // Estoque (vêm do .env)
   estoqueMovimentar: PESOS_ESTOQUE.movimentar,
   estoqueGerenciar: PESOS_ESTOQUE.gerenciar,
+  // Chat (vem do .env)
+  chatModerar: PESOS_CHAT.moderar,
 };
 
 export const temPeso = (usuario, pesoMinimo) =>
@@ -42,6 +44,10 @@ export const podeMovimentarEstoque = (usuario) => temPeso(usuario, PESO_MINIMO.e
 
 // Estoque: cadastrar, editar, inativar, reativar e inventário
 export const podeGerenciarEstoque = (usuario) => temPeso(usuario, PESO_MINIMO.estoqueGerenciar);
+
+// Chat: todos usam (peso da tela). Moderar = excluir mensagem de outros e gerenciar grupos.
+export const podeUsarChat = (usuario) => podeVerTela(usuario, "/chat");
+export const podeModerarChat = (usuario) => temPeso(usuario, PESO_MINIMO.chatModerar);
 
 // Telas do sistema. O peso mínimo de cada uma vem do .env (config/env.js).
 // A ordem define qual é a primeira tela aberta depois do login.

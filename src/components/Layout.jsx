@@ -13,6 +13,7 @@ import {
 } from "react-icons/lu";
 import { podeVerTela } from "../config/permissoes";
 import { useAuth } from "../contexts/AuthContext";
+import { useChat } from "../contexts/ChatContext";
 import { recalcularNaoLidos, useNaoLidos } from "../services/avisosService";
 import { useEscopo } from "../services/escopo";
 import AcessoNegado from "./AcessoNegado";
@@ -41,6 +42,7 @@ function Layout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const naoLidos = useNaoLidos();
+  const { totalNaoLidas } = useChat(); // mensagens do chat não lidas (selo do menu)
   const escopo = useEscopo(); // grupo escolhido pelo Master (null = todos)
 
   // Recalcula o contador do menu ao entrar e sempre que o Master troca de grupo
@@ -75,6 +77,15 @@ function Layout() {
             <span className="menu-ponto" role="img" aria-label={`${naoLidos} avisos novos`} />
             <span className="menu-pilula">
               {naoLidos} {naoLidos === 1 ? "novo" : "novos"}
+            </span>
+          </>
+        )}
+
+        {item.caminho === "/chat" && totalNaoLidas > 0 && (
+          <>
+            <span className="menu-ponto" role="img" aria-label={`${totalNaoLidas} mensagens não lidas`} />
+            <span className="menu-pilula">
+              {totalNaoLidas > 99 ? "99+" : totalNaoLidas} {totalNaoLidas === 1 ? "nova" : "novas"}
             </span>
           </>
         )}

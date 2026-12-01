@@ -73,4 +73,16 @@ export const ROTAS = {
   estoqueSaida: (id) => `/api/estoque/itens/${id}/saida`,
   estoqueMovimentacoes: "/api/estoque/movimentacoes",
   estoqueInventario: "/api/estoque/inventario",
+
+  // ---------- Chat ----------
+  chatUsuarios: "/api/chat/usuarios",
+  chatUsuario: (id) => `/api/chat/usuarios/${id}`,
+  chatConversas: "/api/chat/conversas",
+  chatConversa: (id) => `/api/chat/conversas/${id}`,
+  chatParticipantes: (id) => `/api/chat/conversas/${id}/participantes`,
+  chatParticipante: (id, idUsuario) => `/api/chat/conversas/${id}/participantes/${idUsuario}`,
+  chatLida: (id) => `/api/chat/conversas/${id}/lida`,
+  chatMensagens: (id) => `/api/chat/conversas/${id}/mensagens`,
+  chatMensagem: (id) => `/api/chat/mensagens/${id}`,
+  chatHub: "/hubs/chat", // tempo real (SignalR)
 };

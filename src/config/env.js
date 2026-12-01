@@ -50,6 +50,11 @@ export const PESOS_TELAS = {
   configuracoes: pesoTela("VITE_PESO_CONFIGURACOES"),
 };
 
+// Chat: "moderar" = excluir mensagem de outros, renomear grupo e remover participante
+export const PESOS_CHAT = {
+  moderar: pesoTela("VITE_PESO_CHAT_MODERAR"),
+};
+
 // Peso do nível Profissional. Se inválido, ninguém é tratado como profissional.
 export const PESO_PROFISSIONAL = lerPeso("VITE_PESO_PROFISSIONAL", PESO_BLOQUEADO, 0);
 
