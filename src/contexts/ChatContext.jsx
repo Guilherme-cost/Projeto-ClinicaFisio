@@ -264,7 +264,8 @@ export function ChatProvider({ children }) {
     return () => document.removeEventListener("visibilitychange", aoVoltar);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-    // Título da aba: "(3) FisioCore" enquanto a aba está escondida e há mensagens não lidas
+
+  // Título da aba: "(3) FisioCore" enquanto a aba está escondida e há mensagens não lidas
   const totalParaTitulo = conversas.reduce((soma, c) => soma + (c.naoLidas || 0), 0);
   useEffect(() => {
     const original = document.title.replace(/^\(\d+\+?\)\s*/, "");
@@ -281,7 +282,7 @@ export function ChatProvider({ children }) {
       document.title = original;
     };
   }, [totalParaTitulo]);
-  
+
   // ---------- Ações ----------
 
   async function reconectar() {
@@ -402,7 +403,7 @@ export function ChatProvider({ children }) {
   const valor = {
     // estado
     conversas,
-    totalNaoLidas: conversas.reduce((soma, c) => soma + (c.naoLidas || 0), 0),
+    totalNaoLidas: totalParaTitulo,
     carregandoConversas,
     estadoConexao, // "conectando" | "conectado" | "reconectando" | "desconectado"
     semGrupo,
