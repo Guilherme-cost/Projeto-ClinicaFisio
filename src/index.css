@@ -7,5 +7,36 @@
 body {
   margin: 0;
   font-family: "Source Sans 3", Arial, sans-serif;
-  background: #fff;
+  background: var(--cor-pagina);
+  color: var(--cor-texto-padrao);
+}
+
+/* Foco visível para quem usa teclado.
+   Com :where() a regra tem peso zero: o estilo de foco que um componente já define continua valendo. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+/* Alto contraste: o foco sempre aparece, mesmo onde o componente tirou o contorno */
+:root[data-contraste="alto"] :focus-visible {
+  outline: 3px solid var(--cor-foco) !important;
+  outline-offset: 2px;
+}
+
+/* Alto contraste: links sublinhados (o menu lateral já tem destaque próprio) */
+:root[data-contraste="alto"] a:not(.menu-item) {
+  text-decoration: underline;
+}
+
+/* Quem pediu "reduzir movimento" no sistema não recebe animações */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

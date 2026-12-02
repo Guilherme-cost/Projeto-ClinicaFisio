@@ -1,7 +1,7 @@
 .folha {
   padding: 22px 26px;
-  background: #fff;
-  border: 1px solid #e1e8f0;
+  background: var(--cor-superficie);
+  border: var(--borda-largura) solid var(--cor-borda);
   border-radius: 12px;
   box-shadow: 0 4px 14px rgba(18, 38, 58, 0.08);
 }
@@ -21,7 +21,7 @@
   line-height: 1.1;
   letter-spacing: -0.6px;
   word-spacing: normal;
-  color: #0f3460;
+  color: var(--cor-titulo);
 }
 
 .folha-topo p {
@@ -31,21 +31,21 @@
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: normal;
-  color: #6b7d92;
+  color: var(--cor-texto-fraco);
 }
 
 /* Também usada nos modais */
 .linha-degrade {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(90deg, #2f80c4, #0f3460);
+  background: linear-gradient(90deg, var(--degrade-1), var(--degrade-2));
 }
 
 /* na folha: linha fina até o final (nos modais continua a linha cheia, mais grossa) */
 .folha > .linha-degrade {
   height: 2px;
   margin: 20px 0 22px;
-  background: linear-gradient(90deg, #2f80c4, #0f3460);
+  background: linear-gradient(90deg, var(--degrade-1), var(--degrade-2));
 }
 
 @media (max-width: 600px) {

@@ -1,0 +1,211 @@
+/* Variáveis de cor do FisioCore.
+   - Claro: valores idênticos aos que o site já usava.
+   - Escuro: [data-tema="escuro"] na tag <html>.
+   - Alto contraste: [data-contraste="alto"] na tag <html>. Vem por último e redefine TODAS as
+     variáveis, para valer sobre o tema escolhido. Se criar uma variável nova, coloque-a nos 3 blocos. */
+
+:root,
+:root[data-tema="claro"] {
+  color-scheme: light;
+
+  /* Fundos */
+  --cor-pagina: #ffffff;
+  --cor-fundo: #f1f5fa;
+  --cor-superficie: #ffffff;
+  --cor-superficie-2: #f1f5fa;
+  --cor-azul-suave: #eaf3fb;
+  --cor-campo-desabilitado: #f5f8fb;
+
+  /* Textos */
+  --cor-texto-padrao: #000000;
+  --cor-texto: #12263a;
+  --cor-texto-medio: #3f4f5f;
+  --cor-texto-suave: #5b6b7b;
+  --cor-texto-fraco: #6b7d92;
+  --cor-titulo: #0f3460;
+
+  /* Bordas */
+  --cor-borda: #e1e8f0;
+  --cor-borda-forte: #cbd5e1;
+  --cor-borda-campo: #c9d1d9;
+  --cor-borda-botao: #dbe3ec;
+  --borda-largura: 1px;
+
+  /* Azuis da marca */
+  --cor-marca: #2f80c4;
+  --cor-link: #1c6fb8;
+  --logo-1: #2f80c4;
+  --logo-2: #0f3460;
+  --degrade-1: #2f80c4;
+  --degrade-2: #0f3460;
+
+  /* Botões */
+  --botao-primario-fundo: linear-gradient(135deg, #2f80c4, #1c5a9a);
+  --botao-editar-fundo: #1d5a9a;
+  --cor-sobre-primaria: #ffffff;
+
+  /* Status */
+  --cor-sucesso: #16a34a;
+  --cor-sucesso-fundo: #e6f7ec;
+  --cor-alerta: #d97706;
+  --cor-alerta-fundo: #fef0d6;
+  --cor-perigo: #dc2626;
+  --cor-perigo-fundo: #fdecec;
+  --cor-perigo-botao: #dc2626;
+  --cor-sobre-perigo: #ffffff;
+
+  /* Foco do teclado */
+  --cor-foco: #1c5a9a;
+
+  /* Menu lateral */
+  --menu-fundo:
+    radial-gradient(circle at 15% 0%, rgba(96, 165, 250, 0.35), transparent 45%),
+    linear-gradient(170deg, #1f5f9f 0%, #123e6e 55%, #0a2447 100%);
+  --menu-texto: rgba(255, 255, 255, 0.82);
+  --menu-titulo: rgba(255, 255, 255, 0.55);
+  --menu-destaque: #7cc0f5;
+  --menu-ponto-borda: #14487d;
+  --cor-aviso-fundo: #ef4444;
+  --cor-aviso-texto: #ffffff;
+
+  /* Avisos (toasts) */
+  --toast-fundo: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.5));
+  --toast-fundo-erro: linear-gradient(135deg, rgba(255, 255, 255, 0.74), rgba(255, 226, 230, 0.55));
+  --toast-fundo-aviso: linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(255, 236, 190, 0.6));
+  --toast-fundo-sucesso: linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(205, 245, 228, 0.55));
+  --toast-fundo-solido: rgba(255, 255, 255, 0.97);
+  --toast-fundo-solido-erro: #fff4f5;
+  --toast-borda-cor: rgba(255, 255, 255, 0.85);
+  --toast-brilho: rgba(255, 255, 255, 0.9);
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+
+  --cor-pagina: #0b1220;
+  --cor-fundo: #0b1220;
+  --cor-superficie: #111a2e;
+  --cor-superficie-2: #16233d;
+  --cor-azul-suave: #14304d;
+  --cor-campo-desabilitado: #16233d;
+
+  --cor-texto-padrao: #e6edf7;
+  --cor-texto: #e6edf7;
+  --cor-texto-medio: #c3cfe0;
+  --cor-texto-suave: #a9b8cf;
+  --cor-texto-fraco: #a9b8cf;
+  --cor-titulo: #bcdcf9;
+
+  --cor-borda: #2a3a57;
+  --cor-borda-forte: #5a6f93;
+  --cor-borda-campo: #5a6f93;
+  --cor-borda-botao: #3a4d6e;
+  --borda-largura: 1px;
+
+  --cor-marca: #5aa9ec;
+  --cor-link: #5aa9ec;
+  --logo-1: #5aa9ec;
+  --logo-2: #3d8bd6;
+  --degrade-1: #5aa9ec;
+  --degrade-2: #1e4f86;
+
+  --botao-primario-fundo: linear-gradient(135deg, #2b6fb0, #1f5f9f);
+  --botao-editar-fundo: #2b6fb0;
+  --cor-sobre-primaria: #ffffff;
+
+  --cor-sucesso: #4ade80;
+  --cor-sucesso-fundo: rgba(74, 222, 128, 0.14);
+  --cor-alerta: #fbbf24;
+  --cor-alerta-fundo: rgba(251, 191, 36, 0.14);
+  --cor-perigo: #f87171;
+  --cor-perigo-fundo: rgba(248, 113, 113, 0.14);
+  --cor-perigo-botao: #b91c1c;
+  --cor-sobre-perigo: #ffffff;
+
+  --cor-foco: #7dd3fc;
+
+  --menu-fundo:
+    radial-gradient(circle at 15% 0%, rgba(96, 165, 250, 0.18), transparent 45%),
+    linear-gradient(170deg, #16335a 0%, #0f2a4d 55%, #081a35 100%);
+  --menu-texto: rgba(255, 255, 255, 0.82);
+  --menu-titulo: rgba(255, 255, 255, 0.6);
+  --menu-destaque: #7cc0f5;
+  --menu-ponto-borda: #0f2a4d;
+  --cor-aviso-fundo: #dc2626;
+  --cor-aviso-texto: #ffffff;
+
+  --toast-fundo: linear-gradient(135deg, rgba(22, 35, 61, 0.92), rgba(17, 26, 46, 0.86));
+  --toast-fundo-erro: linear-gradient(135deg, rgba(22, 35, 61, 0.92), rgba(110, 30, 40, 0.6));
+  --toast-fundo-aviso: linear-gradient(135deg, rgba(22, 35, 61, 0.92), rgba(110, 75, 10, 0.6));
+  --toast-fundo-sucesso: linear-gradient(135deg, rgba(22, 35, 61, 0.92), rgba(15, 95, 65, 0.55));
+  --toast-fundo-solido: #16233d;
+  --toast-fundo-solido-erro: #3a1a22;
+  --toast-borda-cor: rgba(255, 255, 255, 0.16);
+  --toast-brilho: rgba(255, 255, 255, 0.08);
+}
+
+/* Alto contraste: vem por último e vale sobre claro e escuro */
+:root[data-contraste="alto"] {
+  color-scheme: dark;
+
+  --cor-pagina: #000000;
+  --cor-fundo: #000000;
+  --cor-superficie: #000000;
+  --cor-superficie-2: #000000;
+  --cor-azul-suave: #000000;
+  --cor-campo-desabilitado: #000000;
+
+  --cor-texto-padrao: #ffffff;
+  --cor-texto: #ffffff;
+  --cor-texto-medio: #ffffff;
+  --cor-texto-suave: #ffffff;
+  --cor-texto-fraco: #ffffff;
+  --cor-titulo: #ffffff;
+
+  --cor-borda: #ffffff;
+  --cor-borda-forte: #ffffff;
+  --cor-borda-campo: #ffffff;
+  --cor-borda-botao: #ffffff;
+  --borda-largura: 2px;
+
+  --cor-marca: #ffeb3b;
+  --cor-link: #ffeb3b;
+  --logo-1: #ffeb3b;
+  --logo-2: #ffeb3b;
+  --degrade-1: #ffeb3b;
+  --degrade-2: #ffeb3b;
+
+  --botao-primario-fundo: #ffeb3b;
+  --botao-editar-fundo: #ffeb3b;
+  --cor-sobre-primaria: #000000;
+
+  --cor-sucesso: #00ff7f;
+  --cor-sucesso-fundo: #000000;
+  --cor-alerta: #ffd400;
+  --cor-alerta-fundo: #000000;
+  --cor-perigo: #ff8a8a;
+  --cor-perigo-fundo: #000000;
+  --cor-perigo-botao: #ff8a8a;
+  --cor-sobre-perigo: #000000;
+
+  --cor-foco: #00e5ff;
+
+  --menu-fundo: #000000;
+  --menu-texto: #ffffff;
+  --menu-titulo: #ffffff;
+  --menu-destaque: #ffeb3b;
+  --menu-ponto-borda: #000000;
+  --menu-borda-largura: 2px;
+  --topbar-borda-largura: 2px;
+  --cor-aviso-fundo: #ff8a8a;
+  --cor-aviso-texto: #000000;
+
+  --toast-fundo: #000000;
+  --toast-fundo-erro: #000000;
+  --toast-fundo-aviso: #000000;
+  --toast-fundo-sucesso: #000000;
+  --toast-fundo-solido: #000000;
+  --toast-fundo-solido-erro: #000000;
+  --toast-borda-cor: #ffffff;
+  --toast-brilho: transparent;
+}
