@@ -22,6 +22,7 @@
   --cor-texto-medio: #3f4f5f;
   --cor-texto-suave: #5b6b7b;
   --cor-texto-fraco: #6b7d92;
+  --cor-texto-icone: #8a98a6;
   --cor-titulo: #0f3460;
 
   /* Bordas */
@@ -29,11 +30,18 @@
   --cor-borda-forte: #cbd5e1;
   --cor-borda-campo: #c9d1d9;
   --cor-borda-botao: #dbe3ec;
+  --cor-borda-hover: #c5d3e2;
+  --cor-borda-linha: #edf1f5;
   --borda-largura: 1px;
 
   /* Azuis da marca */
   --cor-marca: #2f80c4;
   --cor-link: #1c6fb8;
+  --cor-azul-fundo: #e3effa;
+  --cor-azul-selecionado: #eef5fc;
+  --cor-azul-texto: #1d5a9a;
+  --cor-azul-borda: #cfe2f3;
+  --cor-azul-hover: #dcebf8;
   --logo-1: #2f80c4;
   --logo-2: #0f3460;
   --degrade-1: #2f80c4;
@@ -42,17 +50,39 @@
   /* Botões */
   --botao-primario-fundo: linear-gradient(135deg, #2f80c4, #1c5a9a);
   --botao-editar-fundo: #1d5a9a;
+  --botao-escuro-fundo: #0f3460;
+  --botao-escuro-hover: #0b2a50;
   --cor-sobre-primaria: #ffffff;
+  --cor-sobre-status: #ffffff;
 
   /* Status */
   --cor-sucesso: #16a34a;
   --cor-sucesso-fundo: #e6f7ec;
+  --cor-sucesso-selecionado: #f0faf3;
+  --cor-sucesso-escuro: #14532d;
+  --cor-sucesso-texto: #166534;
+  --cor-sucesso-borda: #86d9a3;
   --cor-alerta: #d97706;
   --cor-alerta-fundo: #fef0d6;
+  --cor-alerta-texto: #9a4a07;
+  --cor-alerta-borda: #fde68a;
   --cor-perigo: #dc2626;
   --cor-perigo-fundo: #fdecec;
+  --cor-perigo-fundo-2: #fde4e4;
+  --cor-perigo-selecionado: #fef3f3;
+  --cor-perigo-escuro: #7f1d1d;
+  --cor-perigo-texto: #991b1b;
+  --cor-perigo-texto-forte: #b91c1c;
+  --cor-perigo-borda: #f1a5a5;
   --cor-perigo-botao: #dc2626;
   --cor-sobre-perigo: #ffffff;
+  --cor-neutro-texto: #475569;
+  --cor-neutro-fundo: #e8edf2;
+
+  /* Tabelas */
+  --cabecalho-tabela: linear-gradient(135deg, #1f5f9f, #0f3460);
+  --cabecalho-tabela-texto: #ffffff;
+  --cor-linha-hover: #f5f9fd;
 
   /* Foco do teclado */
   --cor-foco: #1c5a9a;
@@ -94,16 +124,24 @@
   --cor-texto-medio: #c3cfe0;
   --cor-texto-suave: #a9b8cf;
   --cor-texto-fraco: #a9b8cf;
+  --cor-texto-icone: #8ea2c0;
   --cor-titulo: #bcdcf9;
 
   --cor-borda: #2a3a57;
   --cor-borda-forte: #5a6f93;
   --cor-borda-campo: #5a6f93;
   --cor-borda-botao: #3a4d6e;
+  --cor-borda-hover: #3a4d6e;
+  --cor-borda-linha: #22314d;
   --borda-largura: 1px;
 
   --cor-marca: #5aa9ec;
   --cor-link: #5aa9ec;
+  --cor-azul-fundo: rgba(90, 169, 236, 0.16);
+  --cor-azul-selecionado: #14304d;
+  --cor-azul-texto: #bcdcf9;
+  --cor-azul-borda: #2f5f8f;
+  --cor-azul-hover: #1b3f66;
   --logo-1: #5aa9ec;
   --logo-2: #3d8bd6;
   --degrade-1: #5aa9ec;
@@ -111,16 +149,37 @@
 
   --botao-primario-fundo: linear-gradient(135deg, #2b6fb0, #1f5f9f);
   --botao-editar-fundo: #2b6fb0;
+  --botao-escuro-fundo: #2b6fb0;
+  --botao-escuro-hover: #245f99;
   --cor-sobre-primaria: #ffffff;
+  --cor-sobre-status: #0b1220;
 
   --cor-sucesso: #4ade80;
   --cor-sucesso-fundo: rgba(74, 222, 128, 0.14);
+  --cor-sucesso-selecionado: rgba(74, 222, 128, 0.12);
+  --cor-sucesso-escuro: #bbf7d0;
+  --cor-sucesso-texto: #86efac;
+  --cor-sucesso-borda: rgba(74, 222, 128, 0.5);
   --cor-alerta: #fbbf24;
   --cor-alerta-fundo: rgba(251, 191, 36, 0.14);
+  --cor-alerta-texto: #fcd34d;
+  --cor-alerta-borda: rgba(251, 191, 36, 0.5);
   --cor-perigo: #f87171;
   --cor-perigo-fundo: rgba(248, 113, 113, 0.14);
+  --cor-perigo-fundo-2: rgba(248, 113, 113, 0.2);
+  --cor-perigo-selecionado: rgba(248, 113, 113, 0.12);
+  --cor-perigo-escuro: #fecaca;
+  --cor-perigo-texto: #fca5a5;
+  --cor-perigo-texto-forte: #fca5a5;
+  --cor-perigo-borda: rgba(248, 113, 113, 0.5);
   --cor-perigo-botao: #b91c1c;
   --cor-sobre-perigo: #ffffff;
+  --cor-neutro-texto: #c3cfe0;
+  --cor-neutro-fundo: #1e2d4a;
+
+  --cabecalho-tabela: linear-gradient(135deg, #1f4f82, #16335a);
+  --cabecalho-tabela-texto: #ffffff;
+  --cor-linha-hover: #16233d;
 
   --cor-foco: #7dd3fc;
 
@@ -160,16 +219,24 @@
   --cor-texto-medio: #ffffff;
   --cor-texto-suave: #ffffff;
   --cor-texto-fraco: #ffffff;
+  --cor-texto-icone: #ffffff;
   --cor-titulo: #ffffff;
 
   --cor-borda: #ffffff;
   --cor-borda-forte: #ffffff;
   --cor-borda-campo: #ffffff;
   --cor-borda-botao: #ffffff;
+  --cor-borda-hover: #ffffff;
+  --cor-borda-linha: #ffffff;
   --borda-largura: 2px;
 
   --cor-marca: #ffeb3b;
   --cor-link: #ffeb3b;
+  --cor-azul-fundo: #000000;
+  --cor-azul-selecionado: #000000;
+  --cor-azul-texto: #ffffff;
+  --cor-azul-borda: #ffffff;
+  --cor-azul-hover: #333333;
   --logo-1: #ffeb3b;
   --logo-2: #ffeb3b;
   --degrade-1: #ffeb3b;
@@ -177,16 +244,38 @@
 
   --botao-primario-fundo: #ffeb3b;
   --botao-editar-fundo: #ffeb3b;
+  --botao-escuro-fundo: #ffeb3b;
+  --botao-escuro-hover: #ffd600;
   --cor-sobre-primaria: #000000;
+  --cor-sobre-status: #000000;
 
   --cor-sucesso: #00ff7f;
   --cor-sucesso-fundo: #000000;
+  --cor-sucesso-selecionado: #000000;
+  --cor-sucesso-escuro: #00ff7f;
+  --cor-sucesso-texto: #00ff7f;
+  --cor-sucesso-borda: #00ff7f;
   --cor-alerta: #ffd400;
   --cor-alerta-fundo: #000000;
+  --cor-alerta-texto: #ffd400;
+  --cor-alerta-borda: #ffd400;
   --cor-perigo: #ff8a8a;
   --cor-perigo-fundo: #000000;
+  --cor-perigo-fundo-2: #000000;
+  --cor-perigo-selecionado: #000000;
+  --cor-perigo-escuro: #ff8a8a;
+  --cor-perigo-texto: #ff8a8a;
+  --cor-perigo-texto-forte: #ff8a8a;
+  --cor-perigo-borda: #ff8a8a;
   --cor-perigo-botao: #ff8a8a;
   --cor-sobre-perigo: #000000;
+  --cor-neutro-texto: #ffffff;
+  --cor-neutro-fundo: #000000;
+
+  --cabecalho-tabela: #000000;
+  --cabecalho-tabela-texto: #ffffff;
+  --tabela-cabecalho-borda-largura: 2px;
+  --cor-linha-hover: #333333;
 
   --cor-foco: #00e5ff;
 

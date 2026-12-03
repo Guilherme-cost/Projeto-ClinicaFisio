@@ -10,7 +10,7 @@
   padding: 8px 22px;
   margin-top: 6px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #5b6b7b;
   background: #dfe8f2;
@@ -28,7 +28,7 @@
   margin-top: 0;
   margin-bottom: -1px;
   padding: 11px 26px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: #0f3460;
   background: #fff;

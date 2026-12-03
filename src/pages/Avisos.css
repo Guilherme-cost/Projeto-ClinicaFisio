@@ -11,7 +11,7 @@
 
 .av-rotulo {
   margin-right: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -27,7 +27,7 @@
   align-items: center;
   gap: 6px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #3f4f5f;
   background: #fff;
@@ -46,7 +46,7 @@
 
 .av-link {
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   color: #1c6fb8;
   background: none;
@@ -104,7 +104,7 @@
   box-sizing: border-box;
   width: 108px;
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   border: 1px solid;
   border-radius: 4px;
@@ -125,7 +125,7 @@
 
 .av-tag {
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.3px;
   color: #475569;
@@ -139,7 +139,7 @@
   gap: 5px;
   padding: 0;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #b91c1c;
   background: none;
@@ -156,7 +156,7 @@
 
 .av-card h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.2;
   color: #12263a;
 }
@@ -164,7 +164,7 @@
 .av-card p {
   flex: 1;
   margin: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.45;
   color: #3f4f5f;
 }
@@ -179,7 +179,7 @@
 }
 
 .av-meta {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
   color: #5b6b7b;
 }
@@ -196,14 +196,14 @@
 .av-acoes .acao {
   width: 30px;
   height: 30px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .av-reativar {
   height: 30px;
   padding: 0 12px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #0f3460;
   background: #fff;

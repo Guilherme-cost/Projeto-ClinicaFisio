@@ -10,6 +10,7 @@ import {
   LuFileText,
   LuSettings,
   LuClipboardList,
+  LuLogOut,
 } from "react-icons/lu";
 import { podeVerTela } from "../config/permissoes";
 import { useAuth } from "../contexts/AuthContext";
@@ -17,6 +18,7 @@ import { useChat } from "../contexts/ChatContext";
 import { recalcularNaoLidos, useNaoLidos } from "../services/avisosService";
 import { useEscopo } from "../services/escopo";
 import AcessoNegado from "./AcessoNegado";
+import PainelAcessibilidade from "./PainelAcessibilidade";
 import SeletorEscopo from "./SeletorEscopo";
 import "./Layout.css";
 
@@ -56,10 +58,12 @@ function Layout() {
   const principalVisivel = menuPrincipal.filter((i) => podeVerTela(usuario, i.caminho));
   const adminVisivel = menuAdmin.filter((i) => podeVerTela(usuario, i.caminho));
 
-  // Sair leva direto ao login. (Para voltar à apresentação em vez do login, use navigate("/").)
+  // Sair sempre leva ao login. Vai primeiro para o login e só depois limpa a sessão:
+  // assim a rota protegida não chega a redirecionar para a apresentação.
+  // (A apresentação aparece só quando alguém abre a URL raiz do site.)
   function aoSair() {
-    sair();
     navigate("/login", { replace: true });
+    sair();
   }
 
   function renderItens(lista) {
@@ -116,9 +120,18 @@ function Layout() {
             Usuário: <strong>{maiusculo(usuario.nome)}</strong>
           </span>
           <span className="separador" />
-          <button className="btn-sair" onClick={aoSair}>
-            Sair
-          </button>
+          <div className="topbar-icones">
+            <PainelAcessibilidade />
+            <button
+              type="button"
+              className="btn-icone"
+              onClick={aoSair}
+              aria-label="Sair"
+              title="Sair"
+            >
+              <LuLogOut aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </header>
 

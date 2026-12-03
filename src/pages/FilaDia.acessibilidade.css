@@ -1,0 +1,203 @@
+/* Fila do dia no modo escuro e no alto contraste.
+   Só vale nesses dois modos: o tema claro continua usando o FilaDia.css, sem nenhuma mudança.
+   Os valores vêm das variáveis de src/styles/tokens.css. */
+
+:root:is([data-tema="escuro"], [data-contraste="alto"]) {
+  /* Barra do topo */
+  & .fd-nav,
+  & .fd-hoje,
+  & .fd-busca {
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    border-color: var(--cor-borda-forte);
+  }
+  & .fd-nav button {
+    background: transparent;
+    color: var(--cor-link);
+  }
+  & .fd-busca input {
+    background: transparent;
+    color: var(--cor-texto);
+  }
+  & .fd-novo,
+  & .fd-mais {
+    background: var(--cor-azul-suave);
+    color: var(--cor-link);
+    border-color: var(--cor-link);
+  }
+  & .fd-criar {
+    background: var(--botao-escuro-fundo);
+    color: var(--cor-sobre-primaria);
+  }
+
+  /* Contadores */
+  & .fd-resumo {
+    background: var(--cor-superficie-2);
+    border-color: var(--cor-borda);
+    color: var(--cor-texto-medio);
+  }
+  & .fd-resumo b {
+    color: var(--cor-texto);
+  }
+  & .fd-contador i.atrasado,
+  & .fd-contador i.faltou {
+    background: var(--cor-perigo);
+  }
+  & .fd-contador i.atendimento,
+  & .fd-contador i.encaixe {
+    background: var(--cor-marca);
+  }
+  & .fd-contador i.concluido {
+    background: var(--cor-sucesso);
+  }
+  & .fd-contador i.aguardando {
+    background: var(--cor-alerta);
+  }
+
+  /* Colunas e cartões */
+  & .fd-coluna {
+    background: var(--cor-superficie-2);
+    border-color: var(--cor-borda);
+    color: var(--cor-texto);
+  }
+  & .fd-coluna header {
+    border-color: var(--cor-borda);
+  }
+  & .fd-coluna header h2 {
+    color: var(--cor-texto);
+  }
+  & .fd-coluna header span,
+  & .fd-espec,
+  & .fd-vazio,
+  & .fd-dica-coluna {
+    color: var(--cor-texto-suave);
+  }
+  & .fd-cartao {
+    background: var(--cor-superficie);
+    border-color: var(--cor-borda);
+    color: var(--cor-texto);
+  }
+  & .fd-cartao.atrasado {
+    border-color: var(--cor-perigo);
+  }
+  & .fd-hora b,
+  & .fd-info strong {
+    color: var(--cor-texto);
+  }
+  & .fd-hora small,
+  & .fd-info span {
+    color: var(--cor-texto-suave);
+  }
+  & .fd-livre {
+    background: var(--cor-superficie);
+    border-color: var(--cor-borda-forte);
+    color: var(--cor-texto-suave);
+  }
+  & .fd-livre-texto {
+    color: var(--cor-texto-suave);
+  }
+
+  /* Etiquetas de status */
+  & .fd-badge {
+    background: var(--cor-superficie-2);
+    color: var(--cor-texto);
+    border-color: var(--cor-borda-forte);
+  }
+  & .fd-badge i {
+    background: currentColor;
+  }
+  & .fd-badge:is(.agendado, .confirmado, .atendimento) {
+    color: var(--cor-link);
+    background: var(--cor-azul-fundo);
+    border-color: var(--cor-azul-borda);
+  }
+  & .fd-badge:is(.aguardando, .encaixe) {
+    color: var(--cor-alerta-texto);
+    background: var(--cor-alerta-fundo);
+    border-color: var(--cor-alerta-borda);
+  }
+  & .fd-badge.concluido {
+    color: var(--cor-sucesso-texto);
+    background: var(--cor-sucesso-fundo);
+    border-color: var(--cor-sucesso-borda);
+  }
+  & .fd-badge:is(.atrasado, .faltou) {
+    color: var(--cor-perigo-texto);
+    background: var(--cor-perigo-fundo);
+    border-color: var(--cor-perigo-borda);
+  }
+  & .fd-badge.semhorario {
+    color: var(--cor-neutro-texto);
+    background: var(--cor-neutro-fundo);
+    border-color: var(--cor-borda-forte);
+  }
+
+  /* Avisos da tela */
+  & .fd-aviso {
+    background: var(--cor-superficie);
+    border-color: var(--cor-borda);
+    color: var(--cor-texto-medio);
+  }
+  & .fd-aviso.erro {
+    border-color: var(--cor-perigo);
+    color: var(--cor-perigo-texto);
+  }
+  & .fd-aviso button {
+    background: var(--cor-superficie);
+    color: var(--cor-link);
+    border-color: var(--cor-link);
+  }
+
+  /* Editar e excluir no cabeçalho da coluna */
+  & .fd-icone-btn {
+    background: var(--cor-superficie);
+    border-color: var(--cor-borda-forte);
+    color: var(--cor-link);
+  }
+  & .fd-icone-btn.perigo {
+    color: var(--cor-perigo);
+  }
+
+  /* Modais de criar, editar e excluir fila */
+  & .fd-erro-modal {
+    background: var(--cor-superficie);
+    border-color: var(--cor-perigo-borda);
+    color: var(--cor-perigo-texto);
+  }
+  & .btn-primario.fd-perigo {
+    background: var(--cor-perigo-botao);
+    color: var(--cor-sobre-perigo);
+  }
+  & .cf-copiar,
+  & .cf-cabeca,
+  & .cf-estimativa,
+  & .cf-nome small {
+    color: var(--cor-texto-suave);
+  }
+  & .cf-cabeca {
+    border-color: var(--cor-borda);
+  }
+  & .cf-linha {
+    border-color: var(--cor-borda-linha);
+  }
+  & .cf-linha input[type="time"],
+  & .cf-linha input[type="number"],
+  & .cf-grid input {
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    border-color: var(--cor-borda-campo);
+  }
+  & .cf-total,
+  & .cf-link {
+    color: var(--cor-link);
+  }
+}
+
+/* ---------- Passo 5: texto grande (vale nos três modos) ---------- */
+.fd-acoes,
+.fd-resumo {
+  flex-wrap: wrap;
+}
+.fd-quadro {
+  overflow-x: auto;
+}

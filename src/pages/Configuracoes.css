@@ -9,7 +9,7 @@
 
 .secao-topo h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: 1.375rem;
   color: #12263a;
 }
 
@@ -34,7 +34,7 @@
 .sub {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #5b6b7b;
 }
 
@@ -43,7 +43,7 @@
 .grupo-tag {
   display: inline-block;
   padding: 3px 10px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #1d5a9a;
   background: #e3effa;
@@ -55,7 +55,7 @@
 .aviso {
   margin: 10px 0;
   padding: 9px 12px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   border: 1px solid;
   border-left-width: 4px;
   border-radius: 4px;
@@ -68,7 +68,7 @@
 
 .dica {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #5b6b7b;
 }
 
@@ -108,7 +108,7 @@
 }
 
 .grupo-item strong { display: block; color: #12263a; }
-.grupo-item small { font-size: 12px; color: #5b6b7b; }
+.grupo-item small { font-size: 0.75rem; color: #5b6b7b; }
 
 .painel {
   padding: 16px 20px;
@@ -126,17 +126,17 @@
 
 .painel-topo h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 1.125rem;
   color: #12263a;
 }
 
-.painel-topo small { font-size: 13px; color: #5b6b7b; }
+.painel-topo small { font-size: 0.8125rem; color: #5b6b7b; }
 
 .btn-perigo {
   height: 34px;
   padding: 0 14px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: #b91c1c;
   background: #fff;
@@ -169,7 +169,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #fff;
   background: #fff;
   border: 1px solid #9aa8b6;
@@ -194,7 +194,7 @@
   color: #12263a;
 }
 
-.perm-estado { font-size: 12px; font-weight: 700; }
+.perm-estado { font-size: 0.75rem; font-weight: 700; }
 .perm-estado.sim { color: #166534; }
 .perm-estado.nao { color: #991b1b; }
 
@@ -208,7 +208,7 @@
   height: 40px;
   padding: 0 22px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   border-radius: 6px;
   cursor: pointer;
@@ -228,7 +228,7 @@
 }
 
 .grupo-dados dt {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -237,7 +237,7 @@
 
 .grupo-dados dd {
   margin: 4px 0 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: #12263a;
 }

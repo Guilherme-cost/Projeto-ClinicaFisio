@@ -8,6 +8,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b2a4a" />
     <title>FisioCore Gestão</title>
+    <script>
+  (function () {
+    try {
+      var d = JSON.parse(localStorage.getItem("fisiocore:acessibilidade")) || {};
+      var tema = d.tema === "claro" || d.tema === "escuro" ? d.tema : "auto";
+      var escuro =
+        tema === "escuro" ||
+        (tema === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      var html = document.documentElement;
+      html.setAttribute("data-tema", escuro ? "escuro" : "claro");
+      if (d.contraste === true) html.setAttribute("data-contraste", "alto");
+      var f = [100, 115, 130, 150].indexOf(d.fonte) >= 0 ? d.fonte : 100;
+      html.style.fontSize = f + "%";
+    } catch (e) {}
+  })();
+</script>
   </head>
   <body>
     <div id="root"></div>

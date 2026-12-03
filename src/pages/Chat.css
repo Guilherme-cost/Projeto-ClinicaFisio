@@ -15,7 +15,7 @@
   border: 1px solid #f2d9a6;
   border-radius: 10px;
   background: #fff7e6;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #8a5a00;
 }
 
@@ -71,7 +71,7 @@
   border-radius: 999px;
   background: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #4a5b70;
   cursor: pointer;
@@ -130,7 +130,7 @@
   border-radius: 50%;
   color: #fff;
   font-weight: 700;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .chat-conversa-meio {
@@ -152,7 +152,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 16px;
+  font-size: 1rem;
   color: #0f2f5c;
 }
 
@@ -160,7 +160,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #6b7b8d;
 }
 
@@ -170,7 +170,7 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #7a8aa0;
 }
 
@@ -180,7 +180,7 @@
   border-radius: 999px;
   background: #1f66b5;
   text-align: center;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #fff;
 }
 
@@ -188,7 +188,7 @@
   flex: none;
   padding: 2px 8px;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -218,7 +218,7 @@
 }
 
 .chat-cabecalho > strong {
-  font-size: 18px;
+  font-size: 1.125rem;
   color: #0f2f5c;
 }
 
@@ -241,12 +241,12 @@
 }
 
 .chat-titulo-grupo strong {
-  font-size: 18px;
+  font-size: 1.125rem;
   color: #0f2f5c;
 }
 
 .chat-titulo-grupo small {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #6b7b8d;
 }
 
@@ -258,7 +258,7 @@
   border-radius: 10px;
   background: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #4a5b70;
   cursor: pointer;
@@ -277,7 +277,7 @@
   border: 1px solid #d5dfeb;
   border-radius: 10px;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #0f2f5c;
 }
 
@@ -290,7 +290,7 @@
   border-radius: 10px;
   background: #fff;
   color: #4a5b70;
-  font-size: 17px;
+  font-size: 1.0625rem;
   cursor: pointer;
 }
 
@@ -324,7 +324,7 @@
   border-radius: 999px;
   background: #fff;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: #4a5b70;
   cursor: pointer;
@@ -348,7 +348,7 @@
   background: #1f66b5;
   box-shadow: 0 4px 14px rgba(15, 47, 92, 0.25);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #fff;
   cursor: pointer;
@@ -365,7 +365,7 @@
   padding: 3px 14px;
   border-radius: 999px;
   background: #e1eaf4;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #5b6b7b;
 }
 
@@ -374,7 +374,7 @@
   max-width: min(480px, 78%);
   padding: 10px 14px 6px;
   border-radius: 14px;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.35;
 }
 
@@ -390,7 +390,7 @@
   align-items: center;
   gap: 5px;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .chat-editada {
@@ -412,7 +412,7 @@
 .chat-remetente {
   display: block;
   margin-bottom: 2px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: #1f66b5;
 }
@@ -460,7 +460,7 @@
   border-radius: 6px;
   background: transparent;
   color: inherit;
-  font-size: 16px;
+  font-size: 1rem;
   opacity: 0;
   cursor: pointer;
 }
@@ -500,7 +500,7 @@
   border-radius: 6px;
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: left;
   color: #1c2b3d;
   cursor: pointer;
@@ -529,7 +529,7 @@
   border-radius: 8px;
   background: #fff;
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: #1c2b3d;
   resize: vertical;
 }
@@ -546,7 +546,7 @@
   border-radius: 8px;
   background: #fff;
   font: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: #4a5b70;
   cursor: pointer;
@@ -584,7 +584,7 @@
   border-radius: 12px;
   background: linear-gradient(#2e78c8, #1a5ba6);
   color: #fff;
-  font-size: 19px;
+  font-size: 1.1875rem;
   cursor: pointer;
 }
 
@@ -603,7 +603,7 @@
   border-radius: 12px;
   background: #f8fafd;
   font: inherit;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 22px;
   color: #0f2f5c;
   resize: none;
@@ -619,14 +619,14 @@
   position: absolute;
   right: 10px;
   top: -18px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #d97706;
 }
 
 /* ---------- Vazios ---------- */
 .chat-vazio {
   margin: 20px 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: #6b7b8d;
 }
 
@@ -649,13 +649,13 @@
 
 .chat-modal-corpo p {
   margin: 0;
-  font-size: 16px;
+  font-size: 1rem;
   color: #1c2b3d;
 }
 
 .chat-modal-corpo h4 {
   margin: 6px 0 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: #0f2f5c;
 }
 
@@ -680,7 +680,7 @@
   border-radius: 10px;
   background: #fff;
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   color: #4a5b70;
   cursor: pointer;
@@ -707,7 +707,7 @@
   border-radius: 999px;
   background: #e8f1fb;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #0f2f5c;
   cursor: pointer;
 }
@@ -736,7 +736,7 @@
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: #0f2f5c;
 }
 
@@ -798,12 +798,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: #0f2f5c;
 }
 
 .chat-usuario-info small {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #6b7b8d;
 }
 

@@ -3,7 +3,7 @@
 .hr-carregando,
 .hr-aviso {
   margin: 12px 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #3f4f5f;
 }
 
@@ -26,7 +26,7 @@
 .hr-descansos button {
   height: 38px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   color: #3f4f5f;
   background: #f1f5fa;
@@ -76,7 +76,7 @@
 }
 
 .hr-atende input { width: 18px; height: 18px; accent-color: #2f80c4; }
-.hr-total { font-size: 13px; color: #5b6b7b; }
+.hr-total { font-size: 0.8125rem; color: #5b6b7b; }
 
 .hr-blocos { margin-top: 8px; }
 
@@ -92,7 +92,7 @@
   height: 36px;
   padding: 0 8px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #12263a;
   background: #fff;
   border: 1px solid #c9d1d9;
@@ -108,7 +108,7 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  font-size: 16px;
+  font-size: 1rem;
   color: #991b1b;
   background: #fff;
   border: 1px solid #e6b3b3;
@@ -131,7 +131,7 @@
   height: 32px;
   padding: 0 12px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: #1c6fb8;
   background: #eaf3fb;
@@ -152,10 +152,10 @@
   border-radius: 6px;
 }
 
-.hr-copia label { display: flex; align-items: center; gap: 5px; font-size: 13px; color: #12263a; }
+.hr-copia label { display: flex; align-items: center; gap: 5px; font-size: 0.8125rem; color: #12263a; }
 .hr-copia button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.hr-resumo { margin: 12px 0 0; font-size: 14px; color: #5b6b7b; }
+.hr-resumo { margin: 12px 0 0; font-size: 0.875rem; color: #5b6b7b; }
 .hr-resumo b { color: #12263a; }
 
 /* ---------- Conflitos com agendamentos (409) ---------- */
@@ -169,7 +169,7 @@
   border-radius: 4px;
 }
 
-.hr-conflitos p { margin: 2px 0 8px; font-size: 13px; }
+.hr-conflitos p { margin: 2px 0 8px; font-size: 0.8125rem; }
 
 .hr-conflitos ul {
   display: grid;
@@ -185,14 +185,14 @@
   gap: 4px 12px;
   align-items: baseline;
   padding: 6px 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #3f4f5f;
   background: #fff;
   border-radius: 4px;
 }
 
 .hr-conflitos li b { color: #12263a; }
-.hr-conflitos li em { font-style: normal; font-size: 12px; color: #991b1b; }
+.hr-conflitos li em { font-style: normal; font-size: 0.75rem; color: #991b1b; }
 
 @media (max-width: 600px) {
   .hr-descansos { grid-template-columns: repeat(2, 1fr); }

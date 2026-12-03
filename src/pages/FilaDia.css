@@ -21,7 +21,7 @@
 .fd-nav button {
   display: flex;
   padding: 4px;
-  font-size: 18px;
+  font-size: 1.125rem;
   color: #1c6fb8;
   background: none;
   border: none;
@@ -38,7 +38,7 @@
   height: 38px;
   padding: 0 16px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   color: #1c6fb8;
   background: #eaf3fb;
@@ -66,7 +66,7 @@
   flex: 1;
   min-width: 0;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #12263a;
   background: transparent;
   border: none;
@@ -79,7 +79,7 @@
   justify-content: center;
   width: 38px;
   height: 38px;
-  font-size: 20px;
+  font-size: 1.25rem;
   color: #fff;
   background: #1c6fb8;
   border: none;
@@ -100,20 +100,20 @@
   align-items: center;
   gap: 8px 18px;
   margin-bottom: 14px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #5b6b7b;
 }
 
 .fd-total {
   padding: 7px 14px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #12263a;
   background: #eef2f7;
   border-radius: 6px;
 }
 
 .fd-contador { display: inline-flex; align-items: center; gap: 6px; }
-.fd-contador b { color: #12263a; font-size: 14px; }
+.fd-contador b { color: #12263a; font-size: 0.875rem; }
 
 .fd-contador i {
   width: 10px;
@@ -135,7 +135,7 @@
   gap: 12px;
   margin: 10px 0;
   padding: 12px 14px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #3f4f5f;
   background: #fff;
   border: 1px solid #e1e8f0;
@@ -149,7 +149,7 @@
   height: 32px;
   padding: 0 14px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: #1c6fb8;
   background: #eaf3fb;
@@ -185,11 +185,11 @@
 
 .fd-coluna h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 1rem;
   color: #0f3460;
 }
 
-.fd-coluna header span { font-size: 12px; color: #5b6b7b; }
+.fd-coluna header span { font-size: 0.75rem; color: #5b6b7b; }
 
 .fd-itens {
   display: flex;
@@ -200,7 +200,7 @@
 
 .fd-vazio {
   margin: 8px 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   text-align: center;
   color: #5b6b7b;
 }
@@ -233,8 +233,8 @@
   min-width: 50px;
 }
 
-.fd-hora b { font-size: 15px; color: #12263a; }
-.fd-hora small { font-size: 11px; color: #5b6b7b; }
+.fd-hora b { font-size: 0.9375rem; color: #12263a; }
+.fd-hora small { font-size: 0.6875rem; color: #5b6b7b; }
 
 .fd-info {
   display: flex;
@@ -243,14 +243,14 @@
   min-width: 0;
 }
 
-.fd-info strong { font-size: 14px; color: #12263a; }
-.fd-info span { font-size: 12px; color: #5b6b7b; }
+.fd-info strong { font-size: 0.875rem; color: #12263a; }
+.fd-info span { font-size: 0.75rem; color: #5b6b7b; }
 
 .fd-info .fd-fora {
   align-self: flex-start;
   margin-top: 3px;
   padding: 0 5px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   color: #92400e;
   background: #fff3dd;
@@ -276,7 +276,7 @@
 }
 
 .fd-livre .fd-hora b { color: #5b6b7b; }
-.fd-livre-texto { flex: 1; font-size: 13px; color: #5b6b7b; }
+.fd-livre-texto { flex: 1; font-size: 0.8125rem; color: #5b6b7b; }
 
 .fd-mais {
   display: flex;
@@ -284,7 +284,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   color: #1c6fb8;
   background: #fff;
   border: 1px solid #c9d1d9;
@@ -298,7 +298,7 @@
   align-items: center;
   gap: 5px;
   padding: 1px 7px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   white-space: nowrap;
   border: 1px solid;
@@ -362,7 +362,7 @@
 
 .fd-dica-coluna {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: 0.75rem;
   text-align: center;
   color: #5b6b7b;
 }
@@ -380,14 +380,14 @@
 }
 
 .fd-modal-resumo dt {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #5b6b7b;
 }
 
 .fd-modal-resumo dd {
   margin: 2px 0 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: #12263a;
 }
@@ -402,7 +402,7 @@
 .fd-coluna header h2 .fd-espec {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 400;
   color: #64748b;
 }
@@ -487,7 +487,7 @@
   border-radius: 8px;
   background: #fff;
   color: #991b1b;
-  font-size: 14px;
+  font-size: 0.875rem;
   white-space: pre-line;
 }
 
@@ -505,7 +505,7 @@
   gap: 10px;
   margin-bottom: 14px;
   color: #64748b;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .cf-copiar .btn-secundario {
   display: inline-flex;
@@ -525,7 +525,7 @@
   padding-bottom: 6px;
   border-bottom: 1px solid #e2e8f0;
   color: #64748b;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 .cf-linha {
@@ -554,7 +554,7 @@
 .cf-nome small {
   display: block;
   color: #64748b;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .cf-total {
   text-align: center;
@@ -566,7 +566,7 @@
   border: 0;
   background: none;
   color: #2f80c4;
-  font-size: 12px;
+  font-size: 0.75rem;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -580,7 +580,7 @@
 .cf-estimativa {
   margin: 12px 0 0;
   color: #64748b;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 @media (max-width: 760px) {

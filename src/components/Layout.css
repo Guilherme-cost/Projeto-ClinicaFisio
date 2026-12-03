@@ -28,7 +28,7 @@
 }
 
 .topbar-logo .logo-nome {
-  font-size: 26px;
+  font-size: 1.625rem;
   font-weight: 700;
   letter-spacing: -0.5px;
   background: linear-gradient(135deg, var(--logo-1), var(--logo-2));
@@ -38,7 +38,7 @@
 }
 
 .topbar-logo .logo-sub {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 3px;
   color: var(--cor-marca);
@@ -48,7 +48,7 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--cor-texto-medio);
 }
 
@@ -61,7 +61,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--cor-texto-medio);
 }
 
@@ -69,7 +69,7 @@
   max-width: 220px;
   padding: 5px 10px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--cor-texto);
   background: var(--cor-superficie);
@@ -98,7 +98,7 @@
   background: none;
   border: none;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 700;
   color: var(--cor-texto);
   cursor: pointer;
@@ -150,7 +150,7 @@
   align-items: center;
   white-space: nowrap;
   overflow: hidden;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -215,12 +215,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 .menu-item .texto {
   flex: 1;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   opacity: 0;
   transition: opacity 0.2s;
@@ -254,12 +254,12 @@
 
 .pagina-cabecalho h1 {
   margin: 0;
-  font-size: 26px;
+  font-size: 1.625rem;
   color: var(--cor-texto);
 }
 
 .data-hoje {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--cor-texto-suave);
   text-transform: capitalize;
 }
@@ -308,7 +308,7 @@
 .menu-pilula {
   margin-right: 10px;
   padding: 1px 8px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 700;
   color: var(--cor-aviso-texto);
   background: var(--cor-aviso-fundo);
@@ -319,4 +319,43 @@
 
 .sidebar:hover .menu-pilula {
   opacity: 1;
+}
+
+/* ---------- Texto grande: o cabeçalho rola dentro de si em vez de estourar ---------- */
+.topbar-logo { flex-shrink: 0; }
+.topbar-usuario {
+  min-width: 0;
+  margin-left: 16px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+.topbar-usuario > * { flex-shrink: 0; }
+
+
+/* ---------- Ícones do cabeçalho (acessibilidade e sair) ---------- */
+.topbar-icones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 20px;
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  border: var(--borda-largura) solid var(--cor-borda-forte);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-icone:hover {
+  color: var(--cor-perigo-texto-forte);
+  border-color: var(--cor-perigo);
 }

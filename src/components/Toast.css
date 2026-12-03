@@ -70,7 +70,7 @@
 .toast-corpo {
   flex: 1;
   min-width: 0;
-  font-size: 15.5px;
+  font-size: 0.9688rem;
   font-weight: 500;
   line-height: 1.35;
   overflow-wrap: anywhere;

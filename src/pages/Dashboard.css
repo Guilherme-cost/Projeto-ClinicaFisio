@@ -5,7 +5,7 @@
   gap: 8px;
   height: 36px;
   padding: 0 8px 0 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: #5b6b7b;
   background: #fff;
   border: 1px solid #c9d1d9;
@@ -19,7 +19,7 @@
 
 .dash-filtro select {
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   color: #12263a;
   text-transform: capitalize;
@@ -51,7 +51,7 @@
 }
 
 .kpi-numero {
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 700;
   line-height: 1;
   color: #12263a;
@@ -63,7 +63,7 @@
   color: #5b6b7b;
 }
 
-.kpi-sub { font-size: 12px; }
+.kpi-sub { font-size: 0.75rem; }
 
 .kpi.azul { border-top-color: #2f80c4; }
 .kpi.azul .kpi-sub { color: #1d5a9a; }
@@ -90,7 +90,7 @@
 
 .dash-card h2 {
   margin: 0 0 6px;
-  font-size: 16px;
+  font-size: 1rem;
   color: #12263a;
 }
 
@@ -113,7 +113,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: #3f4f5f;
 }
 
@@ -149,7 +149,7 @@
 }
 
 .semana-total {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: #12263a;
 }
@@ -164,7 +164,7 @@
 .coluna .seg { width: 100%; }
 
 .semana-nome {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #5b6b7b;
 }
 
@@ -174,7 +174,7 @@
   flex-wrap: wrap;
   gap: 16px;
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #5b6b7b;
 }
 

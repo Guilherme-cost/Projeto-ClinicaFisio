@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import "./FilaDia.acessibilidade.css";
 import { LuChevronLeft, LuChevronRight, LuPencil, LuPlus, LuSearch, LuTrash2 } from "react-icons/lu";
 import Folha from "../components/Folha";
 import CriarFilaModal from "../components/CriarFilaModal";
