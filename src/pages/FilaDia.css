@@ -1,4 +1,21 @@
-/* ---------- Topo da folha ---------- */
+/* =========================================================================
+   Fila do dia: CSS único (substitui FilaDia.css, FilaDia.encaixe.css e FilaDia.layout.css)
+   Seções:
+     1. Topo da folha
+     2. Contadores
+     3. Avisos
+     4. Quadro e colunas (rolagem lateral e rolagem interna)
+     5. Cartões
+     6. Horário livre
+     7. Etiquetas de status
+     8. Arrastar e soltar
+     9. Ações da coluna
+    10. Modais da fila (criar, editar, excluir)
+    11. Modal de encaixe
+    12. Telas menores e movimento reduzido
+   ========================================================================= */
+
+/* ---------- 1. Topo da folha ---------- */
 .fd-acoes {
   display: flex;
   flex-wrap: wrap;
@@ -87,13 +104,29 @@
   cursor: pointer;
 }
 
+.fd-criar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #0f3460;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fd-criar:disabled { opacity: 0.6; cursor: not-allowed; }
+
 .fd-novo:disabled,
 .fd-mais:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
-/* ---------- Contadores ---------- */
+/* ---------- 2. Contadores ---------- */
 .fd-resumo {
   display: flex;
   flex-wrap: wrap;
@@ -128,7 +161,7 @@
 .fd-contador i.encaixe { background: #2f80c4; }
 .fd-contador i.faltou { background: #8a96a3; }
 
-/* ---------- Avisos ---------- */
+/* ---------- 3. Avisos ---------- */
 .fd-aviso {
   display: flex;
   align-items: center;
@@ -158,19 +191,36 @@
   cursor: pointer;
 }
 
-/* ---------- Quadro e colunas ---------- */
+/* ---------- 4. Quadro e colunas ---------- */
+
+/* Todos os profissionais lado a lado, com rolagem lateral */
 .fd-quadro {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-  gap: 12px;
-  align-items: start;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 4px 14px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b8c4d6 transparent;
 }
 
+.fd-quadro::-webkit-scrollbar { height: 10px; }
+.fd-quadro::-webkit-scrollbar-thumb { background: #b8c4d6; border-radius: 999px; }
+.fd-quadro::-webkit-scrollbar-track { background: transparent; }
+
 .fd-coluna {
+  flex: 0 0 min(380px, 86vw);
+  width: min(380px, 86vw);
+  min-width: 0;
   padding: 10px;
   background: #f5f8fb;
   border: 1px solid #e1e8f0;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 .fd-coluna header {
@@ -191,12 +241,35 @@
 
 .fd-coluna header span { font-size: 0.75rem; color: #5b6b7b; }
 
+/* Especialidade embaixo do nome do profissional */
+.fd-coluna header h2 .fd-espec {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: #64748b;
+}
+
 .fd-itens {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-top: 10px;
+  padding: 2px;
 }
+
+/* A partir de 10 horários a coluna rola por dentro (FilaDia.jsx marca com "com-rolagem") */
+.fd-coluna.com-rolagem .fd-itens {
+  max-height: clamp(360px, calc(100vh - 360px), 760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #b8c4d6 transparent;
+}
+
+.fd-coluna.com-rolagem .fd-itens::-webkit-scrollbar { width: 8px; }
+.fd-coluna.com-rolagem .fd-itens::-webkit-scrollbar-thumb { background: #b8c4d6; border-radius: 999px; }
 
 .fd-vazio {
   margin: 8px 0;
@@ -205,28 +278,47 @@
   color: #5b6b7b;
 }
 
-/* ---------- Cartões ---------- */
-.fd-cartao {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  background: #fff;
-  border: 1px solid #e1e8f0;
-  border-left: 4px solid #aab4be;
-  border-radius: 6px;
+.fd-dica-coluna {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  text-align: center;
+  color: #5b6b7b;
 }
 
-.fd-cartao.agendado { border-left-color: #aab4be; }
-.fd-cartao.confirmado { border-left-color: #2f80c4; }
-.fd-cartao.aguardando { border-left-color: #d97706; }
-.fd-cartao.atendimento { border-left-color: #ea7a0c; }
-.fd-cartao.concluido { border-left-color: #16a34a; }
-.fd-cartao.faltou { border-left-color: #8a96a3; }
-.fd-cartao.cancelado { border-left-color: #dc2626; }
-.fd-cartao.semhorario { border-left-color: #d97706; }
-.fd-cartao.atrasado { border-left-color: #dc2626; background: #fffafa; }
+/* ---------- 5. Cartões ---------- */
+.fd-cartao {
+  --cor: #aab4be;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "hora info"
+    "hora tags";
+  column-gap: 12px;
+  row-gap: 6px;
+  align-items: center;
+  padding: 10px 12px 10px 10px;
+  background: #fff;
+  border: 1px solid #e1e8f0;
+  border-left: 4px solid var(--cor);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  transition: box-shadow 0.15s ease, opacity 0.15s ease;
+}
 
+.fd-cartao:hover { box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12); }
+
+.fd-cartao.agendado { --cor: #aab4be; }
+.fd-cartao.confirmado { --cor: #2f80c4; }
+.fd-cartao.aguardando { --cor: #d97706; }
+.fd-cartao.atendimento { --cor: #ea7a0c; }
+.fd-cartao.concluido { --cor: #16a34a; }
+.fd-cartao.faltou { --cor: #8a96a3; }
+.fd-cartao.cancelado { --cor: #dc2626; }
+.fd-cartao.semhorario { --cor: #d97706; }
+.fd-cartao.atrasado { --cor: #dc2626; background: #fffafa; }
+
+/* Bloco da hora, com um tom da cor do status */
 .fd-hora {
   display: flex;
   flex-direction: column;
@@ -235,6 +327,25 @@
 
 .fd-hora b { font-size: 0.9375rem; color: #12263a; }
 .fd-hora small { font-size: 0.6875rem; color: #5b6b7b; }
+
+.fd-cartao .fd-hora {
+  grid-area: hora;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #eef2f7;
+  background: color-mix(in srgb, var(--cor) 14%, #fff);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.fd-cartao .fd-hora b {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
 
 .fd-info {
   display: flex;
@@ -245,6 +356,21 @@
 
 .fd-info strong { font-size: 0.875rem; color: #12263a; }
 .fd-info span { font-size: 0.75rem; color: #5b6b7b; }
+
+.fd-cartao .fd-info {
+  grid-area: info;
+  gap: 2px;
+  padding-right: 30px; /* espaço do botão de excluir */
+}
+
+.fd-cartao .fd-info strong {
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fd-cartao .fd-info span { font-size: 0.8125rem; }
 
 .fd-info .fd-fora {
   align-self: flex-start;
@@ -264,26 +390,71 @@
   gap: 4px;
 }
 
-/* ---------- Espaço livre ---------- */
+.fd-cartao .fd-etiquetas {
+  grid-area: tags;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Paciente sem médico: sem bloco de hora */
+.fd-cartao.semhorario {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "info"
+    "tags";
+}
+
+/* Excluir agendamento: aparece ao passar o mouse ou focar (sempre visível em touch) */
+.fd-cartao .fd-icone-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.fd-cartao:hover .fd-icone-btn,
+.fd-cartao:focus-within .fd-icone-btn { opacity: 1; }
+
+/* Busca de paciente: destaca quem combina e esmaece o resto */
+.fd-cartao.esmaecido,
+.fd-livre.esmaecido { opacity: 0.35; }
+
+.fd-cartao.destaque { box-shadow: 0 0 0 2px #2f80c4, 0 4px 14px rgba(15, 23, 42, 0.14); }
+
+/* ---------- 6. Horário livre ---------- */
 .fd-livre {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 10px;
   background: transparent;
   border: 1px dashed #b7c8da;
-  border-radius: 6px;
+  border-radius: 8px;
+  transition: background 0.12s, border-color 0.12s;
 }
 
-.fd-livre .fd-hora b { color: #5b6b7b; }
+.fd-livre .fd-hora {
+  align-items: center;
+  min-width: 60px;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.fd-livre .fd-hora b { font-size: 0.95rem; color: #5b6b7b; font-variant-numeric: tabular-nums; }
+.fd-livre .fd-hora small { font-size: 0.68rem; }
+
 .fd-livre-texto { flex: 1; font-size: 0.8125rem; color: #5b6b7b; }
 
 .fd-mais {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   font-size: 1.0625rem;
   color: #1c6fb8;
   background: #fff;
@@ -292,23 +463,30 @@
   cursor: pointer;
 }
 
-/* ---------- Etiquetas de status (quadradas, borda fina, bolinha) ---------- */
+.fd-mais.pronto {
+  color: #fff;
+  background: #1c6fb8;
+  border-color: #1c6fb8;
+}
+
+/* ---------- 7. Etiquetas de status (pílula com bolinha) ---------- */
 .fd-badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 1px 7px;
+  gap: 6px;
+  padding: 1px 9px;
   font-size: 0.6875rem;
   font-weight: 700;
+  line-height: 1.5;
   white-space: nowrap;
   border: 1px solid;
-  border-radius: 3px;
+  border-radius: 999px;
 }
 
 .fd-badge i {
   width: 6px;
   height: 6px;
-  border-radius: 1px;
+  border-radius: 50%;
   background: currentColor;
 }
 
@@ -319,16 +497,11 @@
 .fd-badge.atendimento { color: #c2410c; background: #ffeedd; border-color: #f5c9a0; }
 .fd-badge.concluido { color: #166534; background: #e6f7ec; border-color: #a9dcba; }
 .fd-badge.faltou { color: #5b6b7b; background: #eef1f4; border-color: #cbd3db; }
+.fd-badge.encaixe { color: #1d5a9a; background: #e3effa; border-color: #b9d4ee; }
 .fd-badge.cancelado,
 .fd-badge.atrasado { color: #991b1b; background: #fdecec; border-color: #f1b4b4; }
 
-/* ---------- Telas menores ---------- */
-@media (max-width: 700px) {
-  .fd-busca { width: 100%; order: 5; }
-  .fd-acoes { justify-content: flex-start; }
-}
-
-/* ---------- Arrastar e soltar (Sem médico -> espaço livre) ---------- */
+/* ---------- 8. Arrastar e soltar ---------- */
 .fd-cartao.arrastavel { cursor: grab; }
 .fd-cartao.arrastavel:active { cursor: grabbing; }
 .fd-cartao.arrastavel:focus-visible { outline: 3px solid rgba(28, 111, 184, 0.35); outline-offset: 1px; }
@@ -340,120 +513,85 @@
   box-shadow: 0 0 0 2px #2f80c4;
 }
 
-/* Espaços livres que aceitam o paciente */
-.fd-livre { transition: background 0.12s, border-color 0.12s; }
-
-.fd-livre.alvo {
-  background: #f3f8fd;
-  border-color: #2f80c4;
-}
-
-.fd-livre.sobre {
-  background: #dcebf8;
-  border-style: solid;
-  box-shadow: 0 0 0 2px #2f80c4;
-}
-
-.fd-mais.pronto {
-  color: #fff;
-  background: #1c6fb8;
-  border-color: #1c6fb8;
-}
-
-.fd-dica-coluna {
-  margin: 4px 0 0;
-  font-size: 0.75rem;
-  text-align: center;
-  color: #5b6b7b;
-}
-
-/* ---------- Modal de alocação ---------- */
-.fd-modal-resumo {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+/* Durante o arraste o espaço ocioso se abre em horários, cada um dizendo se pode soltar ali */
+.fd-slot {
+  display: flex;
+  align-items: center;
   gap: 12px;
-  margin: 0 0 14px;
-  padding: 12px 14px;
-  background: #f5f8fb;
-  border: 1px solid #e1e8f0;
-  border-radius: 6px;
+  min-height: 46px;
+  padding: 6px 10px;
+  color: #1c5a9a;
+  background: #f3f8fd;
+  border: 2px dashed #2f80c4;
+  border-radius: 8px;
+  transition: background 0.12s, border-color 0.12s;
 }
 
-.fd-modal-resumo dt {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #5b6b7b;
-}
+.fd-slot > * { pointer-events: none; } /* evita o "pisca" ao passar por cima dos filhos */
 
-.fd-modal-resumo dd {
-  margin: 2px 0 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #12263a;
-}
+.fd-slot .fd-hora b { color: #1c5a9a; }
 
-@media (prefers-reduced-motion: reduce) {
-  .fd-livre { transition: none; }
-}
-
-/* ---------- Passo 2A: integração com a API ---------- */
-
-/* Especialidade embaixo do nome do profissional */
-.fd-coluna header h2 .fd-espec {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: #64748b;
-}
-
-/* Botões "+" desabilitados (Em breve) */
-.fd-em-breve {
+.fd-slot-texto {
   display: inline-flex;
-}
-.fd-em-breve button:disabled,
-.fd-mais:disabled,
-.fd-novo:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* Busca de paciente: destaca quem combina e esmaece o resto */
-.fd-cartao.esmaecido,
-.fd-livre.esmaecido {
-  opacity: 0.35;
-}
-.fd-cartao.destaque {
-  box-shadow: 0 0 0 2px #2f80c4;
-}
-
-/* ---------- Passo 2B: criar, editar e excluir fila ---------- */
-
-/* Botão "Adicionar fila" na barra de cima */
-.fd-criar {
-  display: inline-flex;
+  flex: 1;
   align-items: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 8px;
-  background: #0f3460;
-  color: #fff;
+  font-size: 0.8125rem;
   font-weight: 600;
-  cursor: pointer;
 }
-.fd-criar:disabled {
-  opacity: 0.6;
+
+.fd-slot.permitido.sobre {
+  color: #166534;
+  background: #e3f6ea;
+  border: 2px solid #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+}
+
+.fd-slot.permitido.sobre .fd-hora b { color: #166534; }
+
+.fd-slot.negado {
+  color: #991b1b;
+  background: #fdf5f5;
+  border-color: #e5a3a3;
+  opacity: 0.85;
   cursor: not-allowed;
 }
 
-/* Ações no cabeçalho da coluna (editar horário e excluir fila) */
+.fd-slot.negado .fd-hora b { color: #991b1b; }
+
+.fd-slot.negado.sobre {
+  background: #fdecec;
+  border: 2px solid #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+  opacity: 1;
+}
+
+/* Horário ocupado: avisa que não dá para soltar em cima */
+.fd-cartao.recebe > * { pointer-events: none; }
+.fd-cartao.negado-sobre { border-color: #dc2626; cursor: not-allowed; }
+
+.fd-negado-aviso {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 7px;
+  background: rgba(253, 236, 236, 0.95);
+  color: #991b1b;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* ---------- 9. Ações da coluna (editar horário e excluir fila) ---------- */
 .fd-col-acoes {
   display: inline-flex;
   gap: 4px;
   margin-left: auto;
 }
+
 .fd-icone-btn {
   display: inline-flex;
   align-items: center;
@@ -466,17 +604,14 @@
   color: #1c5a9a;
   cursor: pointer;
 }
-.fd-icone-btn:hover {
-  background: #f1f5f9;
-}
-.fd-icone-btn.perigo {
-  color: #dc2626;
-}
+
+.fd-icone-btn:hover { background: #f1f5f9; }
+.fd-icone-btn.perigo { color: #dc2626; }
+
+/* ---------- 10. Modais da fila (criar, editar, excluir) ---------- */
 
 /* Botão de confirmar exclusão */
-.btn-primario.fd-perigo {
-  background: #dc2626;
-}
+.btn-primario.fd-perigo { background: #dc2626; }
 
 /* Mensagem de erro dentro dos modais (o "title" da API, com quebras de linha) */
 .fd-erro-modal {
@@ -491,14 +626,13 @@
   white-space: pre-line;
 }
 
-/* Modais */
 .modal.fd-modal-largo {
   width: min(960px, 96vw);
   max-width: 96vw;
 }
-.cf-corpo {
-  padding: 16px 20px;
-}
+
+.cf-corpo { padding: 16px 20px; }
+
 .cf-copiar {
   display: flex;
   align-items: center;
@@ -507,6 +641,7 @@
   color: #64748b;
   font-size: 0.8125rem;
 }
+
 .cf-copiar .btn-secundario {
   display: inline-flex;
   align-items: center;
@@ -521,6 +656,7 @@
   gap: 8px;
   align-items: center;
 }
+
 .cf-cabeca {
   padding-bottom: 6px;
   border-bottom: 1px solid #e2e8f0;
@@ -528,13 +664,14 @@
   font-size: 0.75rem;
   font-weight: 600;
 }
+
 .cf-linha {
   padding: 8px 0;
   border-bottom: 1px solid #f1f5f9;
 }
-.cf-linha.desligada {
-  opacity: 0.55;
-}
+
+.cf-linha.desligada { opacity: 0.55; }
+
 .cf-linha input[type="time"],
 .cf-linha input[type="number"] {
   width: 100%;
@@ -543,24 +680,17 @@
   border: 1px solid #cbd5e1;
   border-radius: 6px;
 }
-.cf-nome {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.cf-nome strong {
-  display: block;
-}
-.cf-nome small {
-  display: block;
-  color: #64748b;
-  font-size: 0.75rem;
-}
+
+.cf-nome { display: flex; align-items: center; gap: 8px; }
+.cf-nome strong { display: block; }
+.cf-nome small { display: block; color: #64748b; font-size: 0.75rem; }
+
 .cf-total {
   text-align: center;
   font-weight: 600;
   color: #1c5a9a;
 }
+
 .cf-link {
   margin-left: 8px;
   border: 0;
@@ -577,23 +707,173 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
+
 .cf-estimativa {
   margin: 12px 0 0;
   color: #64748b;
   font-size: 0.8125rem;
 }
 
+/* Resumo no modal de alocação */
+.fd-modal-resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  background: #f5f8fb;
+  border: 1px solid #e1e8f0;
+  border-radius: 6px;
+}
+
+.fd-modal-resumo dt { font-size: 0.75rem; font-weight: 700; color: #5b6b7b; }
+
+.fd-modal-resumo dd {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #12263a;
+}
+
+/* ---------- 11. Modal de encaixe ---------- */
+.fe-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.fe-modal {
+  width: min(460px, 100%);
+  background: #fff;
+  border: 1px solid #e1e8f0;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+}
+
+.fe-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e1e8f0;
+}
+
+.fe-topo h2 { margin: 0; font-size: 1.0625rem; color: #0f3460; }
+
+.fe-fechar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font-size: 1.125rem;
+  color: #5b6b7b;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.fe-fechar:hover { background: #f1f5f9; }
+
+.fe-corpo { padding: 16px 18px; }
+
+.fe-sub { margin: 0 0 12px; font-size: 0.8125rem; color: #5b6b7b; }
+
+.fe-rotulo {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #5b6b7b;
+}
+
+.fe-campo {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: #12263a;
+  background: #fff;
+  border: 1px solid #c9d1d9;
+  border-radius: 6px;
+}
+
+.fe-grupo { margin-bottom: 12px; }
+.fe-campo-busca { margin-bottom: 6px; }
+.fe-campo.fe-area { height: auto; min-height: 64px; padding: 8px 10px; resize: vertical; }
+
+.fe-info { margin: 12px 0 0; font-size: 0.8125rem; color: #5b6b7b; }
+
+.fe-alerta {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  font-size: 0.875rem;
+  color: #92400e;
+  background: #fff3dd;
+  border: 1px solid #f0d49a;
+  border-left: 4px solid #d97706;
+  border-radius: 6px;
+}
+
+.fe-rodape {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid #e1e8f0;
+}
+
+.fe-btn {
+  height: 36px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #12263a;
+  background: #fff;
+  border: 1px solid #c9d1d9;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.fe-btn.primario { color: #fff; background: #1c6fb8; border-color: #1c6fb8; }
+.fe-btn.perigo { color: #fff; background: #dc2626; border-color: #dc2626; }
+.fe-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.fe-btn:focus-visible,
+.fe-campo:focus-visible,
+.fe-fechar:focus-visible {
+  outline: 3px solid rgba(28, 111, 184, 0.35);
+  outline-offset: 1px;
+}
+
+/* ---------- 12. Telas menores e movimento reduzido ---------- */
+@media (hover: none) {
+  .fd-cartao .fd-icone-btn { opacity: 1; }
+}
+
 @media (max-width: 760px) {
-  .cf-cabeca {
-    display: none;
-  }
-  .cf-linha {
-    grid-template-columns: 1fr 1fr;
-  }
-  .cf-nome {
-    grid-column: 1 / -1;
-  }
-  .cf-grid {
-    grid-template-columns: 1fr 1fr;
-  }
+  .cf-cabeca { display: none; }
+  .cf-linha { grid-template-columns: 1fr 1fr; }
+  .cf-nome { grid-column: 1 / -1; }
+  .cf-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 700px) {
+  .fd-busca { width: 100%; order: 5; }
+  .fd-acoes { justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-livre,
+  .fd-cartao,
+  .fd-cartao .fd-icone-btn { transition: none; }
 }
