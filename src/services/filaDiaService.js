@@ -34,24 +34,23 @@ export async function obterFila(data) {
 
 // POST /api/fila-dia  -> 201 com a lista criada
 // dados: { data, profissionais: [{ idProfissional, inicio, fim, intervaloInicio, intervaloFim, minutosPorHorario }] }
+// Na tela da Fila do dia só a montagem automática usa isto (o horário em si é definido nas Configurações).
 export async function criarFila(dados) {
   return api(comQuery(ROTAS.filaDia, { idGrupo: grupo() }), { method: "POST", corpo: dados });
 }
 
 // PUT /api/fila-dia/{idDaFila}  (idDaFila = expediente.id)
-// dados: { inicio, fim, intervaloInicio, intervaloFim, minutosPorHorario }
+// Não é mais chamado pela Fila do dia: horário só se altera nas Configurações.
 export async function alterarFila(id, dados) {
   return api(comQuery(ROTAS.filaDiaItem(id), { idGrupo: grupo() }), { method: "PUT", corpo: dados });
 }
 
 // DELETE /api/fila-dia/{idDaFila} -> 200 OK
-// Se a API devolver 200 sem corpo, o api() precisa tolerar resposta vazia.
 export async function excluirFila(id) {
   return api(comQuery(ROTAS.filaDiaItem(id), { idGrupo: grupo() }), { method: "DELETE" });
 }
 
 // POST /api/fila-dia/copiar -> { copiados, ignorados, expedientes }
-// idsProfissionais é opcional (vazio = todos da origem)
 export async function copiarFila(dataOrigem, dataDestino, idsProfissionais) {
   const corpo = { dataOrigem, dataDestino };
   if (idsProfissionais?.length) corpo.idsProfissionais = idsProfissionais;
@@ -59,8 +58,6 @@ export async function copiarFila(dataOrigem, dataDestino, idsProfissionais) {
 }
 
 // GET /api/profissionais -> só os ativos, no formato que a Fila do dia usa
-// (a API já devolve os do grupo; o Master manda ?idGrupo= pelo seletor do topo)
-// "expediente" é o horário de trabalho do cadastro, se a API mandar (null se não mandar).
 export async function listarProfissionais() {
   const lista = await api(comQuery(ROTAS.profissionais, { idGrupo: grupo() }));
   return (lista ?? [])
@@ -73,8 +70,7 @@ export async function listarProfissionais() {
     }));
 }
 
-// Monta a fila do dia de uma vez para a lista de profissionais, usando o expediente de cada um
-// (o que faltar vem de config/filaPadrao.js). Devolve quantas filas foram criadas.
+// Monta a fila do dia de uma vez para a lista de profissionais, usando o expediente de cada um.
 export async function montarFilaDoDia(data, profissionais) {
   if (!profissionais?.length) return 0;
 
@@ -90,21 +86,24 @@ export async function montarFilaDoDia(data, profissionais) {
 }
 
 // ---------------------------------------------------------------------------
-// Agendamentos. Segue o mesmo contrato do serviço de Agendamentos (que já funciona):
-// POST e PUT /api/agendamentos com
+// Agendamentos. Contrato (POST e PUT /api/agendamentos):
 //   { inicio: "AAAA-MM-DDTHH:mm:00", idPaciente, idProfissional, idProcedimento,
 //     idStatusAgendamento, observacoes }
 // A API calcula o fim pela duração do procedimento e decide conflitos de horário.
 // ---------------------------------------------------------------------------
 
-// GET /api/agendamentos/opcoes -> { profissionais, procedimentos } (não traz pacientes)
+// GET /api/agendamentos/opcoes -> { procedimentos, status? }
+// CONFERIR: o nome do campo com a lista de status (aceito: status, statusAgendamento, statusAgendamentos),
+// cada item como { id, nome }.
 export async function listarOpcoesAgendamento() {
   const r = await api(comQuery(ROTAS.agendamentosOpcoes, { idGrupo: grupo() }));
-  return { procedimentos: r?.procedimentos ?? [] };
+  return {
+    procedimentos: r?.procedimentos ?? [],
+    status: r?.status ?? r?.statusAgendamento ?? r?.statusAgendamentos ?? [],
+  };
 }
 
-// GET /api/pacientes -> { id, nome }   <- CONFERIR o formato.
-// Se já existe um service de pacientes, troque o corpo desta função por uma chamada a ele.
+// GET /api/pacientes -> { id, nome }
 export async function listarPacientes() {
   const r = await api(comQuery(ROTAS.pacientes, { idGrupo: grupo() }));
   const lista = Array.isArray(r) ? r : r?.itens ?? r?.dados ?? [];
@@ -113,8 +112,7 @@ export async function listarPacientes() {
     .map((p) => ({ id: p.id, nome: p.nome }));
 }
 
-// POST /api/agendamentos
-// Sem idProfissional o agendamento nasce "Sem médico" (idProfissional: null)  <- CONFERIR se a API aceita.
+// POST /api/agendamentos (sem idProfissional o agendamento nasce "Sem médico")
 export async function criarAgendamento({ data, hora, idPaciente, idProcedimento, idProfissional, observacoes }) {
   if (ehFimDeSemana(deISO(data))) {
     throw new Error("A clínica não atende aos sábados e domingos.");
@@ -131,26 +129,50 @@ export async function criarAgendamento({ data, hora, idPaciente, idProcedimento,
   return api(comQuery(ROTAS.agendamentos, { idGrupo: grupo() }), { method: "POST", corpo });
 }
 
-// Encaixe / anexar médico = PUT do agendamento que já existe, trocando profissional e horário.
-// O PUT exige o corpo inteiro, então busco o agendamento no dia e reaproveito paciente, procedimento,
-// OBSERVAÇÕES E O STATUS ORIGINAL (Confirmado, Aguardando...) para a troca não alterar nada disso.
-export async function alocarAgendamento(id, { data, idProfissional, hora }) {
+// Busca o agendamento completo (idPaciente, idProcedimento, status, observações...) pela lista do dia.
+// A fila só traz o resumo de cada cartão; o PUT exige o corpo inteiro.
+export async function obterAgendamento(id, data) {
   const lista = await api(comQuery(ROTAS.agendamentos, { de: data, ate: data, idGrupo: grupo() }));
   const atual = (lista ?? []).find((a) => String(a.id) === String(id));
   if (!atual) throw new Error("Agendamento não encontrado. Atualize a fila e tente de novo.");
+  return atual;
+}
 
-  const corpo = {
+// PUT /api/agendamentos/{id} com o corpo inteiro (data, horário, profissional, procedimento, status, observações)
+export async function atualizarAgendamento(id, corpo) {
+  return api(comQuery(ROTAS.agendamento(id), { idGrupo: grupo() }), { method: "PUT", corpo });
+}
+
+// Arrastar para um horário livre = PUT trocando só profissional e horário; o resto do agendamento é mantido.
+export async function alocarAgendamento(id, { data, idProfissional, hora }) {
+  const atual = await obterAgendamento(id, data);
+
+  return atualizarAgendamento(id, {
     inicio: `${data}T${hora}:00`,
     idPaciente: atual.idPaciente,
     idProfissional: Number(idProfissional),
     idProcedimento: atual.idProcedimento,
     idStatusAgendamento: atual.idStatusAgendamento ?? null,
     observacoes: atual.observacoes ?? null,
-  };
-  return api(comQuery(ROTAS.agendamento(id), { idGrupo: grupo() }), { method: "PUT", corpo });
+  });
 }
 
-// DELETE /api/agendamentos/{id}   <- CONFERIR (o serviço de Agendamentos não mostra exclusão)
+// Cancelar: se a API tem o status "Cancelado", troca o status (o histórico fica);
+// se não tem, exclui o agendamento. CONFERIR qual das duas a regra de negócio quer.
+export async function cancelarAgendamento(atual, idStatusCancelado) {
+  if (!idStatusCancelado) return excluirAgendamento(atual.id);
+
+  return atualizarAgendamento(atual.id, {
+    inicio: atual.inicio,
+    idPaciente: atual.idPaciente,
+    idProfissional: atual.idProfissional ?? null,
+    idProcedimento: atual.idProcedimento,
+    idStatusAgendamento: Number(idStatusCancelado),
+    observacoes: atual.observacoes ?? null,
+  });
+}
+
+// DELETE /api/agendamentos/{id}
 export async function excluirAgendamento(id) {
   return api(comQuery(ROTAS.agendamento(id), { idGrupo: grupo() }), { method: "DELETE" });
 }

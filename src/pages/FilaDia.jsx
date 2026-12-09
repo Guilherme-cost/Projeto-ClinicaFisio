@@ -1,33 +1,19 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./FilaDia.acessibilidade.css";
-import {
-  LuBan,
-  LuCheck,
-  LuChevronLeft,
-  LuChevronRight,
-  LuPencil,
-  LuPlus,
-  LuSearch,
-  LuTrash2,
-} from "react-icons/lu";
+import { LuBan, LuCheck, LuChevronLeft, LuChevronRight, LuPlus, LuSearch } from "react-icons/lu";
 import Folha from "../components/Folha";
-import CriarFilaModal from "../components/CriarFilaModal";
-import EditarFilaModal from "../components/EditarFilaModal";
-import ExcluirFilaModal from "../components/ExcluirFilaModal";
+import EditarAgendamentoModal from "../components/EditarAgendamentoModal";
 import NovoAgendamentoModal from "../components/NovoAgendamentoModal";
 import { useToast } from "../components/toastContext";
 import { useAuth } from "../contexts/AuthContext";
-import { ehProfissional, podeCriarFila, PESO_MINIMO, temPeso } from "../config/permissoes";
+import { ehProfissional, podeCriarFila } from "../config/permissoes";
 import { diaPermiteFilaAutomatica } from "../config/filaPadrao";
 import { ehMaster, useEscopo } from "../services/escopo";
 import {
   alocarAgendamento,
-  alterarFila,
-  copiarFila,
+  atualizarAgendamento,
+  cancelarAgendamento,
   criarAgendamento,
-  criarFila,
-  excluirAgendamento,
-  excluirFila,
   listarOpcoesAgendamento,
   listarPacientes,
   listarProfissionais,
@@ -37,6 +23,7 @@ import {
 import { horaParaMin, hojeSP, minParaHora, rotuloDia, rotuloDuracao, somarDiasISO } from "../utils/relogioSP";
 import "./Pacientes.css"; // reaproveita o visual dos modais
 import "./FilaDia.css";
+import "./FilaDia.visual.css";
 
 const STATUS = {
   Agendado: { rotulo: "Agendado", classe: "agendado" },
@@ -45,6 +32,7 @@ const STATUS = {
   EmAtendimento: { rotulo: "Em atendimento", classe: "atendimento" },
   Concluido: { rotulo: "Concluído", classe: "concluido" },
   Faltou: { rotulo: "Faltou", classe: "faltou" }, // conferir o nome exato do status na API
+  Atrasado: { rotulo: "Atrasado", classe: "atrasado" },
 };
 
 // Só estes status podem ser movidos por arraste (conferir a regra com a API)
@@ -75,6 +63,13 @@ const horaDe = (v) => {
 
 // Só para exibir o "até HH:mm" (a grade em si vem pronta da API)
 const fimDoHorario = (hora, minutos) => minParaHora(horaParaMin(hora) + minutos);
+
+// Um agendamento mostra UM status só. "Atrasado" substitui Agendado/Confirmado/Aguardando
+// (é o que o paciente está sendo naquele momento); nos demais status vale o status real.
+function statusExibido(a) {
+  if (a.atrasado && PODE_ARRASTAR.has(a.status)) return STATUS.Atrasado;
+  return STATUS[a.status] ?? { rotulo: String(a.status ?? "—"), classe: "agendado" };
+}
 
 // Minutos desde 00:00 no horário de São Paulo
 const agoraEmMin = () => {
@@ -112,8 +107,8 @@ function agruparHorarios(horarios, minutos) {
   return blocos;
 }
 
-// Profissionais para quem a fila pode ser criada. Profissional comum: só ele mesmo
-// (ele pode não ter acesso à lista, então cai no próprio cadastro).
+// Profissionais para quem a fila pode ser montada / que aparecem na troca de médico.
+// Profissional comum: só ele mesmo (ele pode não ter acesso à lista, então cai no próprio cadastro).
 async function profissionaisParaFila(usuario, soProprio) {
   let lista = [];
   try {
@@ -140,13 +135,14 @@ function Etiqueta({ classe, children }) {
   );
 }
 
-function BotaoExcluir({ rotulo, titulo, onClick }) {
-  return (
-    <button type="button" className="fd-icone-btn perigo" title={titulo} aria-label={rotulo} onClick={onClick}>
-      <LuTrash2 />
-    </button>
-  );
-}
+// Enter/Espaço abrem o cartão (só quando o foco está no próprio cartão)
+const teclaAbre = (onAbrir) => (e) => {
+  if (e.target !== e.currentTarget) return;
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    onAbrir();
+  }
+};
 
 // "recebendo": outro cartão está sendo arrastado. Soltar em cima de um horário ocupado não é permitido.
 function CartaoAgendamento({
@@ -159,12 +155,11 @@ function CartaoAgendamento({
   sendoArrastado,
   onArrastar,
   onSoltar,
-  onExcluir,
+  onAbrir,
 }) {
   const [sobre, setSobre] = useState(false);
 
-  // Status desconhecido: mostra o texto como veio
-  const st = STATUS[a.status] ?? { rotulo: String(a.status ?? "—"), classe: "agendado" };
+  const st = statusExibido(a);
   const movel = !!onArrastar && PODE_ARRASTAR.has(a.status);
   const negando = recebendo && sobre;
 
@@ -177,15 +172,18 @@ function CartaoAgendamento({
     <article
       draggable={movel}
       data-min={horaParaMin(hora)}
+      role="button"
+      tabIndex={0}
+      aria-label={`Abrir agendamento de ${a.paciente} às ${hora}`}
+      onClick={() => onAbrir(a)}
+      onKeyDown={teclaAbre(() => onAbrir(a))}
       onDragStart={movel ? (e) => onArrastar(e, a.id) : undefined}
       onDragEnd={onSoltar}
       onDragOver={recebendo ? () => setSobre(true) : undefined} // sem preventDefault: o navegador mostra "proibido"
       onDragLeave={recebendo ? () => setSobre(false) : undefined}
-      className={`fd-cartao ${st.classe} ${a.atrasado ? "atrasado" : ""} ${destaque ? "destaque" : ""} ${
-        esmaecido ? "esmaecido" : ""
-      } ${movel ? "arrastavel" : ""} ${sendoArrastado ? "arrastando" : ""} ${recebendo ? "recebe" : ""} ${
-        negando ? "negado-sobre" : ""
-      }`}
+      className={`fd-cartao clicavel ${st.classe} ${destaque ? "destaque" : ""} ${esmaecido ? "esmaecido" : ""} ${
+        movel ? "arrastavel" : ""
+      } ${sendoArrastado ? "arrastando" : ""} ${recebendo ? "recebe" : ""} ${negando ? "negado-sobre" : ""}`}
     >
       <div className="fd-hora">
         <b>{hora}</b>
@@ -193,20 +191,14 @@ function CartaoAgendamento({
       </div>
       <div className="fd-info">
         <strong>{a.paciente}</strong>
-        <span>{a.procedimento}</span>
+        <span>
+          {a.procedimento}
+          {a.encaixe ? " · Encaixe" : ""}
+        </span>
         {a.chegadaEm && <span>chegou {horaDe(a.chegadaEm)}</span>}
       </div>
       <div className="fd-etiquetas">
         <Etiqueta classe={st.classe}>{st.rotulo}</Etiqueta>
-        {a.encaixe && <Etiqueta classe="encaixe">Encaixe</Etiqueta>}
-        {a.atrasado && <Etiqueta classe="atrasado">Atrasado</Etiqueta>}
-        {onExcluir && (
-          <BotaoExcluir
-            titulo="Excluir agendamento"
-            rotulo={`Excluir agendamento de ${a.paciente}`}
-            onClick={() => onExcluir(a)}
-          />
-        )}
       </div>
       {negando && (
         <span className="fd-negado-aviso">
@@ -263,7 +255,7 @@ function SlotAlvo({ hora, fim, motivo, onSoltar }) {
   );
 }
 
-// Espaço ocioso: vários horários livres seguidos viram uma linha só.
+// Espaço ocioso: vários horários livres seguidos viram uma linha só, com o botão de agendar.
 // Durante o arraste ele se abre em horários individuais para escolher onde soltar.
 function BlocoLivre({ horas, minutos, esmaecido, podeAgendar, arrastando, motivoSlot, onSoltarEm, onNovo }) {
   const inicio = horas[0];
@@ -294,30 +286,35 @@ function BlocoLivre({ horas, minutos, esmaecido, podeAgendar, arrastando, motivo
       {podeAgendar && (
         <button
           type="button"
-          className="fd-mais"
+          className="fd-mais fd-agendar"
           title={usaveis.length ? "Novo agendamento" : "Esses horários já passaram"}
           aria-label={`Novo agendamento entre ${inicio} e ${fim}`}
           disabled={usaveis.length === 0}
           onClick={() => onNovo(usaveis)}
         >
-          <LuPlus />
+          <LuPlus aria-hidden="true" /> Agendar
         </button>
       )}
     </div>
   );
 }
 
-// Paciente sem profissional. Arrastar para um horário livre faz o PUT com o médico escolhido.
-// Formato assumido (confirmar com o JSON real da API): id, paciente, motivo/procedimento, chegadaEm.
-function CartaoSemMedico({ s, destaque, esmaecido, sendoArrastado, onArrastar, onSoltar, onExcluir }) {
+// Paciente sem profissional. Arrastar para um horário livre faz o PUT com o médico escolhido;
+// clicar abre a edição (dá para escolher o médico lá também).
+function CartaoSemMedico({ s, destaque, esmaecido, sendoArrastado, onArrastar, onSoltar, onAbrir }) {
   const motivo = s.motivo ?? s.procedimento;
   const movel = !!onArrastar;
   return (
     <article
       draggable={movel}
+      role="button"
+      tabIndex={0}
+      aria-label={`Abrir agendamento de ${s.paciente}`}
+      onClick={() => onAbrir(s)}
+      onKeyDown={teclaAbre(() => onAbrir(s))}
       onDragStart={movel ? (e) => onArrastar(e, s.id) : undefined}
       onDragEnd={onSoltar}
-      className={`fd-cartao semhorario ${movel ? "arrastavel" : ""} ${destaque ? "destaque" : ""} ${
+      className={`fd-cartao clicavel semhorario ${movel ? "arrastavel" : ""} ${destaque ? "destaque" : ""} ${
         esmaecido ? "esmaecido" : ""
       } ${sendoArrastado ? "arrastando" : ""}`}
     >
@@ -330,9 +327,6 @@ function CartaoSemMedico({ s, destaque, esmaecido, sendoArrastado, onArrastar, o
       </div>
       <div className="fd-etiquetas">
         <Etiqueta classe="semhorario">Sem horário</Etiqueta>
-        {onExcluir && (
-          <BotaoExcluir titulo="Excluir" rotulo={`Excluir ${s.paciente}`} onClick={() => onExcluir(s)} />
-        )}
       </div>
     </article>
   );
@@ -340,7 +334,7 @@ function CartaoSemMedico({ s, destaque, esmaecido, sendoArrastado, onArrastar, o
 
 // "quantidade" = horários da coluna; a partir de LIMITE_ROLAGEM a lista rola dentro da própria coluna.
 // "centro" = minutos do dia para centralizar ao abrir (hoje = agora; outros dias = começa no topo).
-function Coluna({ titulo, subtitulo, resumo, acoes, quantidade = 0, centro = null, children }) {
+function Coluna({ titulo, subtitulo, resumo, detalhe, acoes, variante, quantidade = 0, centro = null, children }) {
   const caixa = useRef(null);
   const alvo = useRef(centro); // só vale na montagem: recarregar depois de um arraste não mexe na rolagem
   const rola = quantidade >= LIMITE_ROLAGEM;
@@ -369,7 +363,7 @@ function Coluna({ titulo, subtitulo, resumo, acoes, quantidade = 0, centro = nul
   }, [rola]);
 
   return (
-    <section className={`fd-coluna ${rola ? "com-rolagem" : ""}`}>
+    <section className={`fd-coluna ${variante ?? ""} ${rola ? "com-rolagem" : ""}`}>
       <header>
         <h2>
           {titulo}
@@ -377,6 +371,7 @@ function Coluna({ titulo, subtitulo, resumo, acoes, quantidade = 0, centro = nul
         </h2>
         {resumo && <span>{resumo}</span>}
         {acoes}
+        {detalhe && <small className="fd-expediente">{detalhe}</small>}
       </header>
       <div className="fd-itens" ref={caixa}>
         {children}
@@ -399,21 +394,19 @@ function FilaDia() {
   const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
 
-  const [modalCriar, setModalCriar] = useState(null); // { profissionais }
-  const [editar, setEditar] = useState(null); // { prof }
-  const [excluir, setExcluir] = useState(null); // { prof }
-  const [abrindoCriar, setAbrindoCriar] = useState(false);
   const [novoAg, setNovoAg] = useState(null); // { pacientes, procedimentos, prof, horarios }
   const [abrindoNovoAg, setAbrindoNovoAg] = useState(false);
+  const [editando, setEditando] = useState(null); // { resumo, hora, idProfissional, procedimentos, status, profissionais }
+  const [abrindoEdicao, setAbrindoEdicao] = useState(false);
 
   const [idArrastando, setIdArrastando] = useState(null); // agendamento sendo arrastado
-  const [movendo, setMovendo] = useState(false); // gravando alocação/exclusão
+  const [movendo, setMovendo] = useState(false); // gravando alocação
 
   // Evita que uma resposta antiga (de outro dia) sobrescreva a mais nova
   const pedido = useRef(0);
 
   // Dias (grupo|data) em que a montagem automática já foi tentada nesta sessão:
-  // evita repetir se der erro e respeita quem excluiu a fila de propósito.
+  // evita repetir se der erro.
   const montadas = useRef(new Set());
 
   // Refs para o carregar() não ser recriado (e disparar de novo) quando toast/usuario mudam de identidade
@@ -442,8 +435,8 @@ function FilaDia() {
         let resposta = await obterFila(data);
         if (meu !== pedido.current) return;
 
-        // Monta sozinho a fila de quem ainda não tem, com o horário de cada profissional
-        // (hoje ou futuro). Uma vez por dia nesta sessão; vale mesmo que o dia já tenha outras filas.
+        // A fila nasce sozinha, com o expediente cadastrado de cada profissional (hoje ou futuro).
+        // Uma vez por dia nesta sessão. Para mudar o horário, é nas Configurações.
         const chave = `${resposta.idGrupo ?? "-"}|${data}`;
         const deveMontar =
           data >= hojeSP() && diaPermiteFilaAutomatica(data) && !montadas.current.has(chave);
@@ -464,7 +457,6 @@ function FilaDia() {
               resposta = await obterFila(data);
             }
           } catch (e) {
-            // Não derruba a tela: fica o aviso "Nenhuma fila criada" e o botão manual
             toastRef.current.erro(e.message || "Não foi possível montar a fila do dia automaticamente.");
           }
           if (meu !== pedido.current) return;
@@ -497,14 +489,12 @@ function FilaDia() {
   const ehHoje = data === hojeSP();
   const agora = ehHoje ? agoraEmMin() : -1;
   const diaPassado = data < hojeSP(); // a API recusa criar fila em dia passado (DATA_PASSADA)
-  const podeCriar = podeCriarFila(usuario, usuario?.idProfissional); // qualquer perfil que possa criar a fila de alguém
-  const podeCopiar = temPeso(usuario, PESO_MINIMO.criarFilaTodos);
   const dataOntem = somarDiasISO(data, -1);
   const centroAgora = ehHoje ? agora : null; // só "hoje" abre centralizado na hora atual
 
-  // Mover/excluir/criar agendamentos: não para Profissional comum e não em dia passado
+  // Mover e criar agendamentos: não para Profissional comum e não em dia passado.
+  // Abrir/editar/cancelar um agendamento existente vale para todos (em dia passado só status e observações).
   const podeMover = !soProprio && !diaPassado && !movendo;
-  const podeExcluirAg = !soProprio && !diaPassado;
   const podeNovoAg = !soProprio && !diaPassado;
   const arrastando = podeMover && idArrastando != null;
 
@@ -514,59 +504,6 @@ function FilaDia() {
     if (ehHoje && horaParaMin(hora) + minutos <= agora) return "Esse horário já passou";
     return null;
   };
-
-  async function abrirCriar() {
-    if (soProprio && !usuario?.idProfissional) {
-      toast.erro("Seu usuário não está vinculado a um profissional. Fale com o administrador.");
-      return;
-    }
-
-    setAbrindoCriar(true);
-    try {
-      const lista = await profissionaisParaFila(usuario, soProprio);
-      if (lista.length === 0) {
-        toast.erro("Nenhum profissional ativo neste grupo.");
-        return;
-      }
-      setModalCriar({ profissionais: lista });
-    } catch (e) {
-      toast.erro(e.message || "Não foi possível carregar os profissionais.");
-    } finally {
-      setAbrindoCriar(false);
-    }
-  }
-
-  async function confirmarCriar(corpo) {
-    const criados = await criarFila(corpo);
-    const n = Array.isArray(criados) ? criados.length : corpo.profissionais.length;
-    toast.sucesso(n === 1 ? "Fila criada." : `Fila criada para ${n} profissionais.`);
-    setModalCriar(null);
-    await carregar(true);
-  }
-
-  async function copiarDeOntem() {
-    const r = await copiarFila(dataOntem, data);
-    const ignorados = r?.ignorados
-      ? ` ${r.ignorados} ignorado(s): já tinham fila neste dia ou foram inativados.`
-      : "";
-    toast.sucesso(`${r?.copiados ?? 0} fila(s) copiada(s).${ignorados}`);
-    setModalCriar(null);
-    await carregar(true);
-  }
-
-  async function confirmarEditar(dados) {
-    await alterarFila(editar.prof.expediente.id, dados);
-    toast.sucesso("Horário atualizado.");
-    setEditar(null);
-    await carregar(true);
-  }
-
-  async function confirmarExcluir() {
-    await excluirFila(excluir.prof.expediente.id);
-    toast.sucesso("Fila excluída.");
-    setExcluir(null);
-    await carregar(true);
-  }
 
   // ---------- Novo agendamento ----------
   // alvo = null  -> entra em "Sem médico"
@@ -604,6 +541,46 @@ function FilaDia() {
     await carregar(true);
   }
 
+  // ---------- Editar / cancelar agendamento ----------
+  async function abrirEdicao(resumo, { hora = null, idProfissional = null } = {}) {
+    if (abrindoEdicao) return;
+    setAbrindoEdicao(true);
+    try {
+      const [opcoes, lista] = await Promise.all([
+        listarOpcoesAgendamento(),
+        profissionaisParaFila(usuario, soProprio),
+      ]);
+      setEditando({
+        resumo,
+        hora,
+        idProfissional,
+        procedimentos: opcoes.procedimentos,
+        status: opcoes.status,
+        profissionais: lista,
+      });
+    } catch (e) {
+      console.error("[FilaDia] abrir agendamento:", e);
+      toast.erro(e.message || "Não foi possível abrir o agendamento.");
+    } finally {
+      setAbrindoEdicao(false);
+    }
+  }
+
+  // Se der erro, o modal mostra a mensagem e continua aberto (ele captura o que lançarmos aqui)
+  async function salvarEdicao(id, corpo) {
+    await atualizarAgendamento(id, corpo);
+    toast.sucesso("Agendamento atualizado.");
+    setEditando(null);
+    await carregar(true);
+  }
+
+  async function cancelarDoDia(atual, idStatusCancelado) {
+    await cancelarAgendamento(atual, idStatusCancelado);
+    toast.sucesso("Agendamento cancelado.");
+    setEditando(null);
+    await carregar(true);
+  }
+
   // ---------- Arraste ----------
   function iniciarArraste(e, idAgendamento) {
     e.dataTransfer.setData("text/plain", String(idAgendamento)); // o Firefox exige algum dado
@@ -634,27 +611,10 @@ function FilaDia() {
     }
   }
 
-  // ---------- Excluir agendamento ----------
-  async function excluirDoDia(a) {
-    if (!window.confirm(`Excluir o agendamento de ${a.paciente}?`)) return;
-
-    setMovendo(true);
-    try {
-      await excluirAgendamento(a.id);
-      toast.sucesso("Agendamento excluído.");
-      await carregar(true);
-    } catch (e) {
-      console.error("[FilaDia] excluir agendamento:", e);
-      toast.erro(e.message || "Não foi possível excluir o agendamento.");
-    } finally {
-      setMovendo(false);
-    }
-  }
-
   const acoes = (
     <div className="fd-acoes">
       <div className="fd-nav">
-        <button type="button" aria-label="Dia anterior" onClick={() => setData(somarDiasISO(data, -1))}>
+        <button type="button" aria-label="Dia anterior" onClick={() => setData(dataOntem)}>
           <LuChevronLeft />
         </button>
         <strong>{rotuloDia(data)}</strong>
@@ -677,12 +637,6 @@ function FilaDia() {
             onChange={(e) => setBusca(e.target.value)}
           />
         </label>
-      )}
-
-      {!semGrupo && !diaPassado && !soProprio && podeCriar && profissionais.length > 0 && (
-        <button type="button" className="fd-criar" onClick={abrirCriar} disabled={abrindoCriar}>
-          <LuPlus /> Adicionar fila
-        </button>
       )}
     </div>
   );
@@ -718,12 +672,11 @@ function FilaDia() {
 
           {profissionais.length === 0 && (
             <div className="fd-aviso">
-              <span>Nenhuma fila criada para este dia.</span>
-              {!diaPassado && podeCriar && (
-                <button type="button" onClick={abrirCriar} disabled={abrindoCriar}>
-                  Criar fila
-                </button>
-              )}
+              <span>
+                {diaPassado
+                  ? "Não havia fila neste dia."
+                  : "Nenhuma fila para este dia. A fila segue o horário de cada profissional, definido nas Configurações."}
+              </span>
             </div>
           )}
 
@@ -731,8 +684,9 @@ function FilaDia() {
             <div className="fd-quadro">
               {!soProprio && (
                 <Coluna
-                  titulo="Sem médico"
-                  resumo={`(${semMedico.length})`}
+                  titulo="Sem Fisioterapeuta"
+                  variante="semmedico"
+                  resumo={`${semMedico.length} aguardando`}
                   quantidade={semMedico.length}
                   acoes={
                     podeNovoAg && (
@@ -763,7 +717,7 @@ function FilaDia() {
                         sendoArrastado={idArrastando === s.id}
                         onArrastar={podeMover ? iniciarArraste : undefined}
                         onSoltar={terminarArraste}
-                        onExcluir={podeExcluirAg ? excluirDoDia : undefined}
+                        onAbrir={(ag) => abrirEdicao(ag)}
                       />
                     );
                   })}
@@ -773,8 +727,9 @@ function FilaDia() {
               {profissionais.map((p) => {
                 const minutos = p.expediente?.minutosPorHorario ?? 0;
                 const livres = Math.max((p.total ?? 0) - (p.ocupados ?? 0), 0) * minutos;
-                const gerencia = podeCriarFila(usuario, p.id);
                 const blocos = agruparHorarios(p.horarios, minutos);
+                const exp = p.expediente;
+                const expediente = exp?.inicio && exp?.fim ? `Expediente ${horaDe(exp.inicio)} às ${horaDe(exp.fim)}` : null;
 
                 return (
                   <Coluna
@@ -784,30 +739,7 @@ function FilaDia() {
                     titulo={p.nome}
                     subtitulo={p.especialidade}
                     resumo={`${p.ocupados} atend. · ${rotuloDuracao(livres)} livres`}
-                    acoes={
-                      gerencia && (
-                        <div className="fd-col-acoes">
-                          <button
-                            type="button"
-                            className="fd-icone-btn"
-                            title="Editar horário"
-                            aria-label={`Editar horário de ${p.nome}`}
-                            onClick={() => setEditar({ prof: p })}
-                          >
-                            <LuPencil />
-                          </button>
-                          <button
-                            type="button"
-                            className="fd-icone-btn perigo"
-                            title="Excluir fila"
-                            aria-label={`Excluir fila de ${p.nome}`}
-                            onClick={() => setExcluir({ prof: p })}
-                          >
-                            <LuTrash2 />
-                          </button>
-                        </div>
-                      )
-                    }
+                    detalhe={expediente}
                   >
                     {p.horarios.length === 0 && <p className="fd-vazio">Sem horários neste dia.</p>}
                     {blocos.map((b) => {
@@ -841,7 +773,7 @@ function FilaDia() {
                           sendoArrastado={idArrastando === h.agendamento.id}
                           onArrastar={podeMover ? iniciarArraste : undefined}
                           onSoltar={terminarArraste}
-                          onExcluir={podeExcluirAg ? excluirDoDia : undefined}
+                          onAbrir={(ag) => abrirEdicao(ag, { hora: h.hora, idProfissional: p.id })}
                         />
                       );
                     })}
@@ -853,36 +785,20 @@ function FilaDia() {
         </>
       )}
 
-      {modalCriar && (
-        <CriarFilaModal
-          rotuloData={rotuloDia(data)}
+      {editando && (
+        <EditarAgendamentoModal
+          resumo={editando.resumo}
           data={data}
-          profissionais={modalCriar.profissionais}
-          idsComFila={new Set(profissionais.map((p) => p.id))}
-          podeCopiar={podeCopiar}
-          rotuloCopiar={`Copia a fila de ${rotuloDia(dataOntem)} para este dia.`}
-          onSalvar={confirmarCriar}
-          onCopiar={copiarDeOntem}
-          onFechar={() => setModalCriar(null)}
-        />
-      )}
-
-      {editar && (
-        <EditarFilaModal
-          nome={editar.prof.nome}
-          rotuloData={rotuloDia(data)}
-          expediente={editar.prof.expediente}
-          onSalvar={confirmarEditar}
-          onFechar={() => setEditar(null)}
-        />
-      )}
-
-      {excluir && (
-        <ExcluirFilaModal
-          nome={excluir.prof.nome}
-          rotuloData={rotuloDia(data)}
-          onConfirmar={confirmarExcluir}
-          onFechar={() => setExcluir(null)}
+          hora={editando.hora}
+          idProfissional={editando.idProfissional}
+          procedimentos={editando.procedimentos}
+          status={editando.status}
+          profissionais={editando.profissionais}
+          somenteStatus={diaPassado}
+          travarProfissional={soProprio}
+          onSalvar={salvarEdicao}
+          onCancelarAg={cancelarDoDia}
+          onFechar={() => setEditando(null)}
         />
       )}
 

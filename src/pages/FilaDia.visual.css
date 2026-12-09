@@ -1,0 +1,181 @@
+/* =========================================================================
+   Fila do dia: ajustes visuais (importar DEPOIS de FilaDia.css)
+   ========================================================================= */
+
+/* ---------- Contadores como pílulas ---------- */
+.fd-contador {
+  padding: 5px 12px;
+  background: #fff;
+  border: 1px solid #e1e8f0;
+  border-radius: 999px;
+}
+
+/* ---------- Colunas ---------- */
+.fd-coluna {
+  background: #fff;
+  border-top: 4px solid #1c6fb8;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.fd-coluna.semmedico {
+  background: #fffaf0;
+  border-top-color: #d97706;
+}
+
+.fd-coluna header { border-bottom: 1px solid #e1e8f0; }
+
+.fd-coluna header .fd-col-acoes { margin-left: auto; }
+
+.fd-coluna header .fd-expediente {
+  flex-basis: 100%;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+/* ---------- Cartões clicáveis ---------- */
+.fd-cartao.clicavel { cursor: pointer; }
+.fd-cartao.clicavel.arrastavel { cursor: grab; }
+.fd-cartao.clicavel:hover { border-color: #9fc3e3; }
+
+.fd-cartao.clicavel:focus-visible {
+  outline: 3px solid rgba(28, 111, 184, 0.4);
+  outline-offset: 2px;
+}
+
+/* O padrão antigo (mais de uma etiqueta) deixava o cartão alto: agora é uma só */
+.fd-cartao .fd-info { padding-right: 0; }
+
+/* ---------- Horário livre: botão "Agendar" ---------- */
+.fd-livre { border-color: #cfdbe8; }
+.fd-livre:hover { background: #f3f8fd; border-color: #2f80c4; }
+
+.fd-mais.fd-agendar {
+  width: auto;
+  height: 32px;
+  padding: 0 14px 0 10px;
+  gap: 4px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #1c6fb8;
+  background: #eaf3fb;
+  border: 1px solid #cfe2f3;
+  border-radius: 999px;
+}
+
+.fd-mais.fd-agendar:hover:not(:disabled) {
+  color: #fff;
+  background: #1c6fb8;
+  border-color: #1c6fb8;
+}
+
+.fd-mais.fd-agendar:focus-visible {
+  outline: 3px solid rgba(28, 111, 184, 0.4);
+  outline-offset: 2px;
+}
+
+/* ---------- Modal de edição do agendamento ---------- */
+.fe-modal.fa-modal {
+  width: min(520px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.fa-duas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.fe-campo:disabled {
+  color: #64748b;
+  background: #f1f5f9;
+  cursor: not-allowed;
+}
+
+.fa-rodape { align-items: center; flex-wrap: wrap; }
+.fa-espaco { flex: 1; }
+
+.fe-btn.fa-cancelar {
+  color: #b91c1c;
+  border-color: #f1b4b4;
+}
+
+.fe-btn.fa-cancelar:hover:not(:disabled) { background: #fdecec; }
+
+.fa-confirma {
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #991b1b;
+}
+
+@media (max-width: 520px) {
+  .fa-duas { grid-template-columns: 1fr; }
+}
+
+/* ---------- Busca de paciente (Novo agendamento) ---------- */
+.na-dica {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+.na-lista {
+  margin: 6px 0 0;
+  padding: 4px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #c9d1d9;
+  border-radius: 6px;
+}
+
+.na-item {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  color: #12263a;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.na-item:hover,
+.na-item:focus-visible {
+  background: #eaf3fb;
+  outline: none;
+}
+
+.na-mais {
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.na-escolhido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  color: #166534;
+  background: #e6f7ec;
+  border: 1px solid #a9dcba;
+  border-radius: 6px;
+}
+
+.na-trocar {
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #1c6fb8;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}

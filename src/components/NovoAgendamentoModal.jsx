@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LuX } from "react-icons/lu";
 
 const normalizar = (t) =>
   String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+const MAX_RESULTADOS = 8;
 
 // Cria um agendamento.
 //  - com "horarios": já é de um profissional; o usuário escolhe um dos horários livres
@@ -12,7 +14,7 @@ const normalizar = (t) =>
 function NovoAgendamentoModal({ titulo, subtitulo, pacientes, procedimentos, horarios, onSalvar, onFechar }) {
   const [hora, setHora] = useState(horarios?.[0] ?? "");
   const [filtro, setFiltro] = useState("");
-  const [idPaciente, setIdPaciente] = useState("");
+  const [paciente, setPaciente] = useState(null); // { id, nome } escolhido
   const [idProcedimento, setIdProcedimento] = useState("");
   const [observacoes, setObservacoes] = useState("");
   const [salvando, setSalvando] = useState(false);
@@ -24,21 +26,51 @@ function NovoAgendamentoModal({ titulo, subtitulo, pacientes, procedimentos, hor
     return () => window.removeEventListener("keydown", aoTeclar);
   }, [salvando, onFechar]);
 
-  const termo = normalizar(filtro);
-  const listaPacientes = termo ? pacientes.filter((p) => normalizar(p.nome).includes(termo)) : pacientes;
+  // Cada palavra digitada precisa ser o INÍCIO de alguma palavra do nome:
+  // "ana" acha "Ana Souza" e "Maria Ana", mas não "Mariana".
+  const { resultados, total } = useMemo(() => {
+    const termos = normalizar(filtro).split(/\s+/).filter(Boolean);
+    if (termos.length === 0) return { resultados: [], total: 0 };
+
+    const achados = pacientes
+      .filter((p) => {
+        const palavras = normalizar(p.nome).split(/\s+/);
+        return termos.every((t) => palavras.some((w) => w.startsWith(t)));
+      })
+      .sort((a, b) => {
+        const aIni = normalizar(a.nome).startsWith(termos[0]) ? 0 : 1;
+        const bIni = normalizar(b.nome).startsWith(termos[0]) ? 0 : 1;
+        return aIni - bIni || a.nome.localeCompare(b.nome, "pt-BR");
+      });
+
+    return { resultados: achados.slice(0, MAX_RESULTADOS), total: achados.length };
+  }, [filtro, pacientes]);
+
   const semOpcoes = pacientes.length === 0 || procedimentos.length === 0;
+
+  function escolher(p) {
+    setPaciente(p);
+    setFiltro("");
+    setErro("");
+  }
+
+  // Enter no campo de busca só escolhe quando há um único resultado (evita escolher o errado)
+  function aoTeclarBusca(e) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    if (resultados.length === 1) escolher(resultados[0]);
+  }
 
   async function enviar(e) {
     e.preventDefault();
-    if (!idPaciente || !idProcedimento || (horarios?.length && !hora)) {
-      setErro("Preencha todos os campos.");
-      return;
-    }
+    if (!paciente) return setErro("Escolha o paciente.");
+    if (!idProcedimento) return setErro("Escolha o procedimento.");
+    if (horarios?.length && !hora) return setErro("Escolha o horário.");
 
     setSalvando(true);
     setErro("");
     try {
-      const corpo = { idPaciente: Number(idPaciente), idProcedimento: Number(idProcedimento), observacoes };
+      const corpo = { idPaciente: Number(paciente.id), idProcedimento: Number(idProcedimento), observacoes };
       if (horarios?.length) corpo.hora = hora;
       await onSalvar(corpo);
     } catch (err) {
@@ -73,27 +105,50 @@ function NovoAgendamentoModal({ titulo, subtitulo, pacientes, procedimentos, hor
 
           <div className="fe-grupo">
             <label className="fe-rotulo" htmlFor="na-busca">Paciente</label>
-            <input
-              id="na-busca"
-              type="search"
-              className="fe-campo fe-campo-busca"
-              placeholder="Digite para filtrar"
-              value={filtro}
-              onChange={(e) => setFiltro(e.target.value)}
-              autoFocus
-            />
-            <select
-              id="na-paciente"
-              className="fe-campo"
-              aria-label="Paciente"
-              value={idPaciente}
-              onChange={(e) => setIdPaciente(e.target.value)}
-            >
-              <option value="">{listaPacientes.length ? "Selecione" : "Nenhum paciente encontrado"}</option>
-              {listaPacientes.map((p) => (
-                <option key={p.id} value={p.id}>{p.nome}</option>
-              ))}
-            </select>
+
+            {paciente ? (
+              <div className="na-escolhido">
+                <strong>{paciente.nome}</strong>
+                <button type="button" className="na-trocar" onClick={() => setPaciente(null)} disabled={salvando}>
+                  Trocar
+                </button>
+              </div>
+            ) : (
+              <>
+                <input
+                  id="na-busca"
+                  type="search"
+                  className="fe-campo fe-campo-busca"
+                  placeholder="Digite o nome do paciente"
+                  value={filtro}
+                  onChange={(e) => setFiltro(e.target.value)}
+                  onKeyDown={aoTeclarBusca}
+                  autoComplete="off"
+                  autoFocus
+                />
+
+                {filtro.trim() === "" && <p className="na-dica">Digite o início do nome para buscar.</p>}
+
+                {filtro.trim() !== "" && resultados.length === 0 && (
+                  <p className="na-dica">Nenhum paciente encontrado.</p>
+                )}
+
+                {resultados.length > 0 && (
+                  <ul className="na-lista" role="listbox" aria-label="Pacientes encontrados">
+                    {resultados.map((p) => (
+                      <li key={p.id} role="option" aria-selected="false">
+                        <button type="button" className="na-item" onClick={() => escolher(p)}>
+                          {p.nome}
+                        </button>
+                      </li>
+                    ))}
+                    {total > resultados.length && (
+                      <li className="na-mais">+{total - resultados.length} resultados. Continue digitando.</li>
+                    )}
+                  </ul>
+                )}
+              </>
+            )}
           </div>
 
           <div className="fe-grupo">
