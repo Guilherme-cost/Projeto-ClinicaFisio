@@ -4,7 +4,7 @@ import { LuX } from "react-icons/lu";
 const normalizar = (t) =>
   String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
-const MAX_RESULTADOS = 8;
+const MAX_RESULTADOS = 50;
 
 // Cria um agendamento.
 //  - com "horarios": já é de um profissional; o usuário escolhe um dos horários livres
@@ -81,7 +81,10 @@ function NovoAgendamentoModal({ titulo, subtitulo, pacientes, procedimentos, hor
 
   return (
     <div className="fe-fundo" onMouseDown={(e) => e.target === e.currentTarget && !salvando && onFechar()}>
-      <form className="fe-modal" role="dialog" aria-modal="true" aria-labelledby="na-titulo" onSubmit={enviar}>
+      <form
+        className="fe-modal"
+        style={{ display: "flex", flexDirection: "column", maxHeight: "calc(100vh - 32px)", overflow: "hidden" }}
+        role="dialog" aria-modal="true" aria-labelledby="na-titulo" onSubmit={enviar}>
         <div className="fe-topo">
           <h2 id="na-titulo">{titulo}</h2>
           <button type="button" className="fe-fechar" aria-label="Fechar" onClick={onFechar} disabled={salvando}>
@@ -89,7 +92,7 @@ function NovoAgendamentoModal({ titulo, subtitulo, pacientes, procedimentos, hor
           </button>
         </div>
 
-        <div className="fe-corpo">
+        <div className="fe-corpo" style={{ overflowY: "auto", minHeight: 0 }}>
           {subtitulo && <p className="fe-sub">{subtitulo}</p>}
 
           {horarios?.length > 0 && (
@@ -134,7 +137,12 @@ function NovoAgendamentoModal({ titulo, subtitulo, pacientes, procedimentos, hor
                 )}
 
                 {resultados.length > 0 && (
-                  <ul className="na-lista" role="listbox" aria-label="Pacientes encontrados">
+                  <ul
+                    className="na-lista"
+                    style={{ maxHeight: 220, overflowY: "auto", overscrollBehavior: "contain" }}
+                    role="listbox"
+                    aria-label="Pacientes encontrados"
+                  >
                     {resultados.map((p) => (
                       <li key={p.id} role="option" aria-selected="false">
                         <button type="button" className="na-item" onClick={() => escolher(p)}>
