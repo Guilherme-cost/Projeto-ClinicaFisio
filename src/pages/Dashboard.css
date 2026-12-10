@@ -104,7 +104,7 @@
 .dash-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  align-items: start; /* o gráfico semanal não estica até a altura da lista */
+  align-items: stretch; /* as duas colunas terminam na mesma altura */
   gap: 16px;
   margin-top: 16px;
 }
@@ -118,6 +118,14 @@
 .dash-card h2 { margin: 0 0 6px; font-size: 1rem; color: #12263a; }
 .dash-card.atualizando { opacity: 0.55; }
 .dash-coluna { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+/* "Dias com mais marcações" ocupa o espaço que sobra até o fim da lista */
+.dash-coluna > .dash-card:last-child { display: flex; flex: 1; flex-direction: column; }
+.dash-coluna > .dash-card:last-child > .dash-vazio {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
 /* só fixa na rolagem se a tela tiver altura para os dois gráficos */
 @media (min-height: 800px) {
   .dash-coluna { position: sticky; top: 12px; }
@@ -132,10 +140,10 @@
 .dash-vazio { margin: 0; padding: 24px 0; text-align: center; color: #5b6b7b; }
 
 /* ---------- Cores, iguais em todos os gráficos ---------- */
-.seg.atend, .legenda i.atend { background: #2f80c4; }
-.seg.falta, .legenda i.falta { background: #d97706; }
-.seg.cancel, .legenda i.cancel { background: #dc2626; }
-.seg.aberto, .legenda i.aberto { background: #a9b8c8; }
+.seg.atend, .legenda i.atend, .status-filtro i.atend, .prof-numeros i.atend { background: #2f80c4; }
+.seg.falta, .legenda i.falta, .status-filtro i.falta, .prof-numeros i.falta { background: #d97706; }
+.seg.cancel, .legenda i.cancel, .status-filtro i.cancel, .prof-numeros i.cancel { background: #dc2626; }
+.seg.aberto, .legenda i.aberto, .status-filtro i.aberto, .prof-numeros i.aberto { background: #a9b8c8; }
 
 .seg {
   display: block;
@@ -162,7 +170,10 @@
   border-radius: 8px;
 }
 .prof {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
   font: inherit;
   text-align: left;
   color: inherit;
@@ -208,24 +219,55 @@
   transition: width 0.35s ease;
 }
 
-/* Barra dos profissionais: mais alta, partes separadas e com o número dentro */
-.barra.grande { height: 20px; background: transparent; box-shadow: none; }
-.barra.grande .barra-cheia { gap: 2px; }
-.barra.grande .seg {
-  container-type: inline-size;
+/* Barra dos profissionais: fina e colorida, com as quantidades embaixo */
+.prof-lista.profissionais { max-height: calc(10 * 4.2rem); }
+.prof-nome { display: flex; flex-direction: column; min-width: 0; font-size: 0.8125rem; }
+.prof-nome strong { color: #12263a; }
+.prof-nome small { font-size: 0.72rem; color: #5b6b7b; }
+.prof-barra {
+  display: flex;
+  gap: 2px;
+  height: 12px;
   overflow: hidden;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 20px;
-  text-align: center;
-  color: #fff;
+  background: #edf1f5;
+  border-radius: 999px;
 }
-.barra.grande .seg.zero { display: none; }
-.barra.grande .seg.falta, .barra.grande .seg.aberto { color: #14202c; }
-.seg-num { display: block; }
-@container (max-width: 15px) {
-  .seg-num { display: none; }
+.prof-barra .seg { flex-basis: auto; transition: width 0.35s ease; }
+.prof-total { text-align: right; font-size: 1rem; color: #12263a; }
+.prof-numeros {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 0.72rem;
+  color: #5b6b7b;
+}
+.prof-numeros span { display: flex; align-items: center; }
+.prof-numeros i,
+.status-filtro i { width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; }
+
+/* Filtro por status */
+.status-filtro { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.status-filtro button {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 0.75rem;
+  color: #12263a;
+  background: #fff;
+  border: 1px solid #c9d1d9;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.status-filtro button[aria-pressed="true"] { font-weight: 700; background: #e3effa; border-color: #1c6fb8; }
+.status-filtro button:focus-visible { outline: 2px solid #1c6fb8; outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .prof { grid-template-columns: minmax(0, 1fr) 2.5rem; }
+  .prof-total { grid-column: 2; grid-row: 1; }
+  .prof-barra, .prof-numeros { grid-column: 1 / -1; }
 }
 
 .dash-rank { margin-top: 16px; }
@@ -372,7 +414,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .kpi-numero { animation: none; }
-  .seg, .barra-cheia, .semana-barra, .dia-barra, .dash-card, .prof { transition: none; }
+  .seg, .prof-barra .seg, .barra-cheia, .semana-barra, .dia-barra, .dash-card, .prof { transition: none; }
 }
 
 /* ---------- Modo escuro e alto contraste ---------- */
@@ -407,6 +449,15 @@
   & .prof-topo strong { color: var(--cor-texto); }
   & .prof-topo > span { color: var(--cor-texto-suave); }
   & .prof-topo strong, & .prof-topo b { color: var(--cor-texto); }
+  & .prof-nome strong, & .prof-total { color: var(--cor-texto); }
+  & .prof-nome small, & .prof-numeros { color: var(--cor-texto-suave); }
+  & .prof-barra { background: var(--cor-superficie-2); }
+  & .status-filtro button {
+    color: var(--cor-texto);
+    background: var(--cor-superficie);
+    border-color: var(--cor-borda-forte);
+  }
+  & .status-filtro button[aria-pressed="true"] { background: var(--cor-superficie-2); border-color: var(--cor-link); }
   & .txt-vermelho { color: var(--cor-perigo-texto); }
   & .txt-amarelo { color: var(--cor-alerta-texto); }
   & .barra {

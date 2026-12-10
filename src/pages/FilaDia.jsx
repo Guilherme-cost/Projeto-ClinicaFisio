@@ -64,12 +64,12 @@ const horaDe = (v) => {
 // Só para exibir o "até HH:mm" (a grade em si vem pronta da API)
 const fimDoHorario = (hora, minutos) => minParaHora(horaParaMin(hora) + minutos);
 
-// Um agendamento mostra UM status só. "Atrasado" substitui Agendado/Confirmado/Aguardando
-// (é o que o paciente está sendo naquele momento); nos demais status vale o status real.
+// A etiqueta mostra sempre o status real; "Atrasado" é um aviso a mais, não substitui o status.
 function statusExibido(a) {
-  if (a.atrasado && PODE_ARRASTAR.has(a.status)) return STATUS.Atrasado;
   return STATUS[a.status] ?? { rotulo: String(a.status ?? "—"), classe: "agendado" };
 }
+
+const estaAtrasado = (a) => a.atrasado && PODE_ARRASTAR.has(a.status);
 
 // Minutos desde 00:00 no horário de São Paulo
 const agoraEmMin = () => {
@@ -160,6 +160,7 @@ function CartaoAgendamento({
   const [sobre, setSobre] = useState(false);
 
   const st = statusExibido(a);
+  const atrasado = estaAtrasado(a);
   const movel = !!onArrastar && PODE_ARRASTAR.has(a.status);
   const negando = recebendo && sobre;
 
@@ -181,7 +182,7 @@ function CartaoAgendamento({
       onDragEnd={onSoltar}
       onDragOver={recebendo ? () => setSobre(true) : undefined} // sem preventDefault: o navegador mostra "proibido"
       onDragLeave={recebendo ? () => setSobre(false) : undefined}
-      className={`fd-cartao clicavel ${st.classe} ${destaque ? "destaque" : ""} ${esmaecido ? "esmaecido" : ""} ${
+      className={`fd-cartao clicavel ${atrasado ? "atrasado" : st.classe} ${destaque ? "destaque" : ""} ${esmaecido ? "esmaecido" : ""} ${
         movel ? "arrastavel" : ""
       } ${sendoArrastado ? "arrastando" : ""} ${recebendo ? "recebe" : ""} ${negando ? "negado-sobre" : ""}`}
     >
@@ -199,6 +200,7 @@ function CartaoAgendamento({
       </div>
       <div className="fd-etiquetas">
         <Etiqueta classe={st.classe}>{st.rotulo}</Etiqueta>
+        {atrasado && <Etiqueta classe="atrasado">Atrasado</Etiqueta>}
       </div>
       {negando && (
         <span className="fd-negado-aviso">

@@ -74,6 +74,10 @@ function EditarAgendamentoModal({
 
   // O cancelamento tem botão próprio: não aparece como opção de status
   const statusEditaveis = status.filter((s) => !ehCancelado(s) || String(s.id) === form?.idStatus);
+  // Se o status atual não veio na lista, ele entra mesmo assim para o campo não mostrar outro
+  if (statusEditaveis.length && form?.idStatus && !statusEditaveis.some((s) => String(s.id) === form.idStatus)) {
+    statusEditaveis.unshift({ id: form.idStatus, nome: atual?.status ?? "Status atual" });
+  }
 
   async function salvar() {
     setErro("");
@@ -144,7 +148,12 @@ function EditarAgendamentoModal({
                     ))}
                   </select>
                 ) : (
-                  <input className="fe-campo" value={resumo.status ?? ""} disabled readOnly />
+                  <>
+                    <input id="fa-status" className="fe-campo" value={atual.status ?? resumo.status ?? ""} disabled readOnly />
+                    <p className="fe-alerta">
+                      A API não devolveu a lista de status (GET /api/agendamentos/opcoes), por isso não dá para trocar.
+                    </p>
+                  </>
                 )}
               </div>
 

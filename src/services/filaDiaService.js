@@ -92,15 +92,24 @@ export async function montarFilaDoDia(data, profissionais) {
 // A API calcula o fim pela duração do procedimento e decide conflitos de horário.
 // ---------------------------------------------------------------------------
 
-// GET /api/agendamentos/opcoes -> { procedimentos, status? }
-// CONFERIR: o nome do campo com a lista de status (aceito: status, statusAgendamento, statusAgendamentos),
-// cada item como { id, nome }.
+// Acha a lista de status na resposta, seja qual for o nome do campo (status, statusAgendamento,
+// listaStatus...) e devolve sempre no formato { id, nome }.
+function extrairStatus(r) {
+  const lista = Object.entries(r ?? {}).find(([chave, v]) => /status/i.test(chave) && Array.isArray(v))?.[1] ?? [];
+  return lista
+    .map((s) => ({
+      id: s?.id ?? s?.idStatusAgendamento ?? s?.idStatus ?? s?.value,
+      nome: s?.nome ?? s?.descricao ?? s?.status ?? s?.titulo ?? s?.label,
+    }))
+    .filter((s) => s.id != null && s.nome);
+}
+
+// GET /api/agendamentos/opcoes -> { procedimentos, status }
 export async function listarOpcoesAgendamento() {
   const r = await api(comQuery(ROTAS.agendamentosOpcoes, { idGrupo: grupo() }));
-  return {
-    procedimentos: r?.procedimentos ?? [],
-    status: r?.status ?? r?.statusAgendamento ?? r?.statusAgendamentos ?? [],
-  };
+  const status = extrairStatus(r);
+  if (status.length === 0) console.warn("[filaDiaService] opções sem lista de status. Resposta:", r);
+  return { procedimentos: r?.procedimentos ?? [], status };
 }
 
 // GET /api/pacientes -> { id, nome }

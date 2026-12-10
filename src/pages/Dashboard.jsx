@@ -57,14 +57,12 @@ function pct(parte, total) {
 }
 
 // Barra horizontal: o comprimento é o total de marcações, as cores são a divisão dele
-function Barra({ nome, item, max, numeros = false }) {
+function Barra({ nome, item, max }) {
   return (
-    <span className={`barra ${numeros ? "grande" : ""}`} role="img" aria-label={descrever(nome, item)} title={descrever(nome, item)}>
+    <span className="barra" role="img" aria-label={descrever(nome, item)} title={descrever(nome, item)}>
       <span className="barra-cheia" style={{ width: `${(item.marcacoes / max) * 100}%` }}>
         {partes(item).map((p) => (
-          <span key={p.classe} className={`seg ${p.classe} ${p.valor ? "" : "zero"}`} style={{ flexGrow: p.valor }}>
-            {numeros && p.valor > 0 && <span className="seg-num">{p.valor}</span>}
-          </span>
+          <span key={p.classe} className={`seg ${p.classe}`} style={{ flexGrow: p.valor }} />
         ))}
       </span>
     </span>
@@ -81,6 +79,48 @@ function Legenda() {
     </div>
   );
 }
+
+// Filtro por status do gráfico de profissionais. Conjunto vazio = todos.
+const STATUS_FILTRO = [
+  { classe: "atend", rotulo: "Atendidas" },
+  { classe: "falta", rotulo: "Faltas" },
+  { classe: "cancel", rotulo: "Canceladas" },
+  { classe: "aberto", rotulo: "Em aberto" },
+];
+
+function FiltroStatus({ selecionados, onMudar }) {
+  function alternarStatus(classe) {
+    const novo = new Set(selecionados);
+    if (novo.has(classe)) novo.delete(classe);
+    else novo.add(classe);
+    // marcar os quatro é o mesmo que "Todos"
+    onMudar(novo.size === STATUS_FILTRO.length ? new Set() : novo);
+  }
+
+  return (
+    <div className="status-filtro" role="group" aria-label="Filtrar por status">
+      <button type="button" aria-pressed={selecionados.size === 0} onClick={() => onMudar(new Set())}>
+        Todos
+      </button>
+      {STATUS_FILTRO.map((s) => (
+        <button
+          type="button"
+          key={s.classe}
+          aria-pressed={selecionados.has(s.classe)}
+          onClick={() => alternarStatus(s.classe)}
+        >
+          <i className={s.classe} />
+          {s.rotulo}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const partesVisiveis = (item, selecionados) =>
+  partes(item).filter((p) => selecionados.size === 0 || selecionados.has(p.classe));
+
+const somar = (lista) => lista.reduce((total, p) => total + p.valor, 0);
 
 // Colunas por semana, com eixo e o total logo acima de cada coluna
 function GraficoSemanal({ semanas }) {
@@ -180,6 +220,7 @@ function Dashboard() {
 
   const [mesValor, setMesValor] = useState(MESES[0].valor);
   const [selecionado, setSelecionado] = useState(null); // id do profissional que filtra a tela
+  const [statusSel, setStatusSel] = useState(() => new Set()); // vazio = todos os status
   const [dados, setDados] = useState(null); // resposta exibida; "de" e "mes" = filtro para o qual foi pedida
   const [lista, setLista] = useState([]); // profissionais do período, sempre sem filtro
   const [carregando, setCarregando] = useState(true);
@@ -264,7 +305,7 @@ function Dashboard() {
   const semDados = !!dados && deId === null && dados.resumo.marcacoes === 0;
   // Mês dos dados que estão na tela ("ano-mês", com o mês começando em 0)
   const [anoExibido, mesExibido] = (dados?.mes ?? mesValor).split("-").map(Number);
-  const maxProf = Math.max(1, ...lista.map((p) => p.marcacoes));
+  const maxProf = Math.max(1, ...lista.map((p) => somar(partesVisiveis(p, statusSel))));
 
   // Desempenho: filiais (Master em "Todos os grupos") ou operadores (um único grupo)
   const grupos = dados?.porGrupo ?? [];
@@ -328,10 +369,10 @@ function Dashboard() {
             {/* ---------- Por profissional (clicável) ---------- */}
             <section className="dash-card">
               <h2>Produção por profissional</h2>
-              <Legenda />
+              <FiltroStatus selecionados={statusSel} onMudar={setStatusSel} />
 
               <div
-                className="prof-lista"
+                className="prof-lista profissionais"
                 role="group"
                 aria-label="Profissionais. Escolha um para filtrar o dashboard."
               >
@@ -339,6 +380,8 @@ function Dashboard() {
 
                 {lista.map((p) => {
                   const ativo = selecionado === p.id;
+                  const visiveis = partesVisiveis(p, statusSel);
+                  const total = somar(visiveis);
                   return (
                     <button
                       type="button"
@@ -347,13 +390,32 @@ function Dashboard() {
                       aria-pressed={ativo}
                       onClick={() => alternar(p.id)}
                     >
-                      <span className="prof-topo">
+                      <span className="prof-nome">
                         <strong>{p.nome}</strong>
-                        <span>
-                          <b>{p.marcacoes}</b> marcações · {pct(p.atendimentos, p.marcacoes)} atendidas
-                        </span>
+                        <small>{pct(p.atendimentos, p.marcacoes)} atendidas</small>
                       </span>
-                      <Barra nome={p.nome} item={p} max={maxProf} numeros />
+                      <span className="prof-barra" aria-hidden="true">
+                        {visiveis.map(
+                          (v) =>
+                            v.valor > 0 && (
+                              <span
+                                key={v.classe}
+                                className={`seg ${v.classe}`}
+                                style={{ width: `${(v.valor / maxProf) * 100}%` }}
+                                title={`${v.valor} ${v.rotulo}`}
+                              />
+                            )
+                        )}
+                      </span>
+                      <b className="prof-total">{total}</b>
+                      <span className="prof-numeros">
+                        {visiveis.map((v) => (
+                          <span key={v.classe}>
+                            <i className={v.classe} />
+                            {v.rotulo} {v.valor}
+                          </span>
+                        ))}
+                      </span>
                     </button>
                   );
                 })}
@@ -395,7 +457,7 @@ function Dashboard() {
   ) : !dados.porDia ? (
     <p className="dash-vazio">
       <span className="spinner-carregando" />
-      Em desenvolvimento.
+      Carregando
     </p>
   ) : (
     <GraficoDiario
